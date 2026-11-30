@@ -12,8 +12,6 @@
       <Folder Include="Assets\" />
       <Folder Include="Debugging\" />
       <Folder Include="Libs\" />
-      <Folder Include="Models\" />
-      <Folder Include="Registry\" />
       <Folder Include="Readmes\" />
       <Folder Include="Patches\" />
     </ItemGroup>

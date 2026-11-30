@@ -5,7 +5,7 @@ using HarmonyLib;
 using UnityEngine;
 using MarsarahForgeOfPotential.Managers;
 
-namespace MarsarahTweaks.Debugging
+namespace MarsarahForgeOfPotential.Debugging
 {
 	internal class ForgeOfPotentialLogger
 	{

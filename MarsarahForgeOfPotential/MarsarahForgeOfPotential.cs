@@ -2,6 +2,7 @@
 using BepInEx;
 using HarmonyLib;
 using MarsarahForgeOfPotential.Managers;
+using MarsarahForgeOfPotential.Registry;
 
 namespace MarsarahForgeOfPotential
 {
@@ -21,6 +22,9 @@ namespace MarsarahForgeOfPotential
 			LogManager.SetGlobalLogLevel(LogManager.LogLevel.Info);
 
 			ConfigManager.Init(Config);
+
+			EnchantmentRegistry.Initialize();
+			EquipmentRegistry.Initialize();
 
 			harmony.PatchAll();
 

@@ -19,6 +19,7 @@ namespace MarsarahForgeOfPotential.Debugging
 		private static readonly bool LogIdolDropSources = false;
 		private static readonly bool LogCraftingTransactions = true;
 		private static readonly bool TestItemPersistence = false;
+		private static readonly bool TestEquipmentValidation = true;
 
 		// Investigation filters
 		private const string EquipmentFilter = "SwordBronze";
@@ -41,7 +42,7 @@ namespace MarsarahForgeOfPotential.Debugging
 			[HarmonyPrepare]
 			private static bool Prepare()
 			{
-				return Enabled && (LogIdolProperties || LogEquipmentRecipes || LogIdolDropSources || TestItemPersistence);
+				return Enabled && (LogIdolProperties || LogEquipmentRecipes || LogIdolDropSources || TestItemPersistence || TestEquipmentValidation);
 			}
 
 			private static void Postfix()
@@ -60,6 +61,9 @@ namespace MarsarahForgeOfPotential.Debugging
 
 				if (TestItemPersistence)
 					ItemPersistenceTest.Run();
+
+				if (TestEquipmentValidation)
+					EquipmentValidationTest.Run();
 			}
 		}
 

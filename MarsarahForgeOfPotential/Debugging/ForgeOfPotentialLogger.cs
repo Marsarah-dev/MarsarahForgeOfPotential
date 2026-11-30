@@ -12,12 +12,12 @@ namespace MarsarahTweaks.Debugging
 		private static readonly LogManager log = new LogManager("Forge of Potential", LogManager.LogLevel.Info);
 
 		// Debugging switches
-		private const bool Enabled = true;
+		private static readonly bool Enabled = true;
 
-		private const bool LogIdolProperties = true;
-		private const bool LogEquipmentRecipes = true;
-		private const bool LogIdolDropSources = false;
-		private const bool LogCraftingTransactions = true;
+		private static readonly bool LogIdolProperties = false;
+		private static readonly bool LogEquipmentRecipes = false;
+		private static readonly bool LogIdolDropSources = false;
+		private static readonly bool LogCraftingTransactions = true;
 
 		// Investigation filters
 		private const string EquipmentFilter = "SwordBronze";

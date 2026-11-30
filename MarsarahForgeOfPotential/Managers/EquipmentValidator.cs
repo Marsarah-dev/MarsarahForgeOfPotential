@@ -45,7 +45,7 @@ namespace MarsarahForgeOfPotential.Managers
 			return definition.CanEnchant && item.m_quality == definition.EnhancedMaxQuality;
 		}
 
-		public static ForgeValidationResult ValidateUpgrade(ItemDrop.ItemData item, ForgeType forge, bool naturalMaximumUnlocked, int availableIdols)
+		public static ForgeValidationResult ValidateUpgrade(ItemDrop.ItemData item, ForgeType forge, int availableIdols)
 		{
 			ForgeValidationStatus status = ValidateEquipment(item, forge, out EquipmentDefinition definition);
 
@@ -57,9 +57,6 @@ namespace MarsarahForgeOfPotential.Managers
 
 			if (item.m_quality == definition.EnhancedMaxQuality)
 				return new ForgeValidationResult(ForgeValidationStatus.AlreadyEnhanced);
-
-			if (!naturalMaximumUnlocked)
-				return new ForgeValidationResult(ForgeValidationStatus.ProgressionLocked, definition.UpgradeCost);
 
 			if (availableIdols < definition.UpgradeCost)
 				return new ForgeValidationResult(ForgeValidationStatus.InsufficientIdols, definition.UpgradeCost);

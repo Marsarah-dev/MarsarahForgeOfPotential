@@ -19,7 +19,8 @@ namespace MarsarahForgeOfPotential.Debugging
 		private static readonly bool LogIdolDropSources = false;
 		private static readonly bool LogCraftingTransactions = true;
 		private static readonly bool TestItemPersistence = false;
-		private static readonly bool TestEquipmentValidation = true;
+		private static readonly bool TestEquipmentValidation = false;
+		private static readonly bool TestForgeContext = false;
 
 		// Investigation filters
 		private const string EquipmentFilter = "SwordBronze";
@@ -64,6 +65,28 @@ namespace MarsarahForgeOfPotential.Debugging
 
 				if (TestEquipmentValidation)
 					EquipmentValidationTest.Run();
+			}
+		}
+
+
+		[HarmonyPatch(typeof(Player), nameof(Player.SetCraftingStation), typeof(CraftingStation))]
+		private static class Player_SetCraftingStation_Patch
+		{
+			[HarmonyPrepare]
+			private static bool Prepare()
+			{
+				return Enabled && TestForgeContext;
+			}
+
+			private static void Postfix(Player __instance, CraftingStation station)
+			{
+				if (__instance == null || __instance != Player.m_localPlayer || station == null)
+					return;
+
+				if (__instance.GetCurrentCraftingStation() != station)
+					return;
+
+				ForgeContextTest.Run(__instance);
 			}
 		}
 

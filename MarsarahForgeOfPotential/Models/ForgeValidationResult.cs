@@ -18,13 +18,14 @@ namespace MarsarahForgeOfPotential.Models
 		InvalidQuality,
 		BelowNaturalMaximum,
 		AlreadyEnhanced,
-		ProgressionLocked,
 		NotEnhanced,
 		UpgradeOnly,
 		InvalidEnchantment,
 		EnchantmentNotAllowed,
 		AlreadyEnchanted,
-		InsufficientIdols
+		InsufficientIdols,
+		InvalidPlayer,
+		ItemNotInInventory
 	}
 
 	internal readonly struct ForgeValidationResult

@@ -18,6 +18,7 @@ namespace MarsarahForgeOfPotential.Debugging
 		private static readonly bool LogEquipmentRecipes = false;
 		private static readonly bool LogIdolDropSources = false;
 		private static readonly bool LogCraftingTransactions = true;
+		private static readonly bool TestItemPersistence = false;
 
 		// Investigation filters
 		private const string EquipmentFilter = "SwordBronze";
@@ -40,19 +41,25 @@ namespace MarsarahForgeOfPotential.Debugging
 			[HarmonyPrepare]
 			private static bool Prepare()
 			{
-				return Enabled && (LogIdolProperties || LogEquipmentRecipes || LogIdolDropSources);
+				return Enabled && (LogIdolProperties || LogEquipmentRecipes || LogIdolDropSources || TestItemPersistence);
 			}
 
 			private static void Postfix()
 			{
-				try
+				if (LogIdolProperties || LogEquipmentRecipes || LogIdolDropSources)
 				{
-					LogForgeOfPotential();
+					try
+					{
+						LogForgeOfPotential();
+					}
+					catch (Exception ex)
+					{
+						log.Error($"Failed to log Forge of Potential data: {ex}");
+					}
 				}
-				catch (Exception ex)
-				{
-					log.Error($"Failed to log Forge of Potential data: {ex}");
-				}
+
+				if (TestItemPersistence)
+					ItemPersistenceTest.Run();
 			}
 		}
 

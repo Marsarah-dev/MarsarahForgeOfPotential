@@ -10,7 +10,6 @@
 
     <ItemGroup>
       <Folder Include="Assets\" />
-      <Folder Include="Debugging\" />
       <Folder Include="Libs\" />
       <Folder Include="Readmes\" />
       <Folder Include="Patches\" />

@@ -21,24 +21,31 @@
     <ItemGroup>
       <Reference Include="0Harmony">
         <HintPath>Libs\0Harmony.dll</HintPath>
+        <Private>False</Private>
       </Reference>
       <Reference Include="assembly_guiutils">
         <HintPath>Libs\assembly_guiutils.dll</HintPath>
+        <Private>False</Private>
       </Reference>
       <Reference Include="assembly_utils">
         <HintPath>Libs\assembly_utils.dll</HintPath>
+        <Private>False</Private>
       </Reference>
       <Reference Include="assembly_valheim">
         <HintPath>Libs\assembly_valheim.dll</HintPath>
+        <Private>False</Private>
       </Reference>
       <Reference Include="BepInEx">
         <HintPath>Libs\BepInEx.dll</HintPath>
+        <Private>False</Private>
       </Reference>
       <Reference Include="UnityEngine">
         <HintPath>Libs\UnityEngine.dll</HintPath>
+        <Private>False</Private>
       </Reference>
       <Reference Include="UnityEngine.CoreModule">
         <HintPath>Libs\UnityEngine.CoreModule.dll</HintPath>
+        <Private>False</Private>
       </Reference>
     </ItemGroup>
 

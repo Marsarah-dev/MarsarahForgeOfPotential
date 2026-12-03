@@ -11,14 +11,6 @@ namespace MarsarahForgeOfPotential.Managers
 
 		internal const string EnchantmentKey = MarsarahForgeOfPotential.ModGUID + ".enchantment";
 
-		public static bool IsEnhanced(ItemDrop.ItemData item)
-		{
-			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
-				return false;
-
-			return item.m_quality > definition.NaturalMaxQuality;
-		}
-
 		public static string GetEnchantment(ItemDrop.ItemData item)
 		{
 			if (item == null || item.m_customData == null)

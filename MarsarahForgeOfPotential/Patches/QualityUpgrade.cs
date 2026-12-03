@@ -38,10 +38,10 @@ namespace MarsarahForgeOfPotential.Patches
 				if (!MatchesRecipe(recipe, item))
 					return false;
 
-				if (!EquipmentValidator.CanShowUpgrade(item, forge))
+				if (!CanShowUpgrade(item, forge))
 					return false;
 
-				canCraft = ForgeController.ValidateUpgrade(player, item).IsAllowed;
+				canCraft = ValidateUpgrade(player, item).IsAllowed;
 
 				return true;
 			}
@@ -187,6 +187,67 @@ namespace MarsarahForgeOfPotential.Patches
 		}
 
 
+		// Quality and eligibility
+		public static bool IsEnhanced(ItemDrop.ItemData item)
+		{
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
+				return false;
+
+			return item.m_quality > definition.NaturalMaxQuality;
+		}
+
+		public static bool CanShowUpgrade(ItemDrop.ItemData item, ForgeType forge)
+		{
+			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
+
+			if (status != ForgeValidationStatus.Allowed)
+				return false;
+
+			return item.m_quality == definition.NaturalMaxQuality;
+		}
+
+		public static ForgeValidationResult ValidateUpgrade(ItemDrop.ItemData item, ForgeType forge, int availableIdols)
+		{
+			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
+
+			if (status != ForgeValidationStatus.Allowed)
+				return new ForgeValidationResult(status);
+
+			if (item.m_quality < definition.NaturalMaxQuality)
+				return new ForgeValidationResult(ForgeValidationStatus.BelowNaturalMaximum, definition.UpgradeCost);
+
+			if (item.m_quality == definition.EnhancedMaxQuality)
+				return new ForgeValidationResult(ForgeValidationStatus.AlreadyEnhanced);
+
+			if (availableIdols < definition.UpgradeCost)
+				return new ForgeValidationResult(ForgeValidationStatus.InsufficientIdols, definition.UpgradeCost);
+
+			return new ForgeValidationResult(ForgeValidationStatus.Allowed, definition.UpgradeCost);
+		}
+
+		public static ForgeValidationResult ValidateUpgrade(Player player, ItemDrop.ItemData item)
+		{
+			if (player == null)
+				return new ForgeValidationResult(ForgeValidationStatus.InvalidPlayer);
+
+			if (item == null)
+				return new ForgeValidationResult(ForgeValidationStatus.InvalidItem);
+
+			Inventory inventory = player.GetInventory();
+
+			if (inventory == null || !inventory.ContainsItem(item))
+				return new ForgeValidationResult(ForgeValidationStatus.ItemNotInInventory);
+
+			ForgeType forge = ForgeController.GetCurrentForge(player);
+
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
+				return new ForgeValidationResult(ForgeValidationStatus.UnsupportedEquipment);
+
+			int availableIdols = ForgeController.CountAvailableIdols(player, definition);
+
+			return ValidateUpgrade(item, forge, availableIdols);
+		}
+
 		private static void ClearPendingUpgrade()
 		{
 			pendingItem = null;
@@ -212,7 +273,7 @@ namespace MarsarahForgeOfPotential.Patches
 				return false;
 			}
 
-			ForgeValidationResult validation = ForgeController.ValidateUpgrade(player, item);
+			ForgeValidationResult validation = QualityUpgrade.ValidateUpgrade(player, item);
 
 			if (!validation.IsAllowed)
 			{
@@ -250,7 +311,7 @@ namespace MarsarahForgeOfPotential.Patches
 
 		private static bool TryUpgrade(Player player, ItemDrop.ItemData item, CraftingStation station)
 		{
-			ForgeValidationResult validation = ForgeController.ValidateUpgrade(player, item);
+			ForgeValidationResult validation = QualityUpgrade.ValidateUpgrade(player, item);
 
 			if (!validation.IsAllowed)
 				return false;

@@ -7,16 +7,6 @@ namespace MarsarahForgeOfPotential.Managers
 {
 	internal static class EquipmentValidator
 	{
-		public static bool CanShowUpgrade(ItemDrop.ItemData item, ForgeType forge)
-		{
-			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
-
-			if (status != ForgeValidationStatus.Allowed)
-				return false;
-
-			return item.m_quality == definition.NaturalMaxQuality;
-		}
-
 		public static bool CanShowEnchantment(ItemDrop.ItemData item, ForgeType forge)
 		{
 			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
@@ -25,25 +15,6 @@ namespace MarsarahForgeOfPotential.Managers
 				return false;
 
 			return definition.CanEnchant && item.m_quality == definition.EnhancedMaxQuality;
-		}
-
-		public static ForgeValidationResult ValidateUpgrade(ItemDrop.ItemData item, ForgeType forge, int availableIdols)
-		{
-			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
-
-			if (status != ForgeValidationStatus.Allowed)
-				return new ForgeValidationResult(status);
-
-			if (item.m_quality < definition.NaturalMaxQuality)
-				return new ForgeValidationResult(ForgeValidationStatus.BelowNaturalMaximum, definition.UpgradeCost);
-
-			if (item.m_quality == definition.EnhancedMaxQuality)
-				return new ForgeValidationResult(ForgeValidationStatus.AlreadyEnhanced);
-
-			if (availableIdols < definition.UpgradeCost)
-				return new ForgeValidationResult(ForgeValidationStatus.InsufficientIdols, definition.UpgradeCost);
-
-			return new ForgeValidationResult(ForgeValidationStatus.Allowed, definition.UpgradeCost);
 		}
 
 		public static ForgeValidationResult ValidateEnchantment(ItemDrop.ItemData item, ForgeType forge, string enchantmentId, int availableIdols)

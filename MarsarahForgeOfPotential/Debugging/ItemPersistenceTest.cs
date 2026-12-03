@@ -2,6 +2,7 @@
 using System;
 using MarsarahForgeOfPotential.Managers;
 using MarsarahForgeOfPotential.Database;
+using MarsarahForgeOfPotential.Patches;
 
 namespace MarsarahForgeOfPotential.Debugging
 {
@@ -60,7 +61,7 @@ namespace MarsarahForgeOfPotential.Debugging
 
 			ItemDataManager.RemoveEnchantment(original);
 
-			Require(!ItemDataManager.IsEnhanced(original), "Natural maximum quality is not enhanced");
+			Require(!QualityUpgrade.IsEnhanced(original), "Natural maximum quality is not enhanced");
 			Require(!ItemDataManager.HasEnchantment(original), "Unenchanted equipment detection");
 
 			// Prepare an independent enhanced equipment instance.
@@ -74,7 +75,7 @@ namespace MarsarahForgeOfPotential.Debugging
 			enhanced.m_crafterName = "Persistence Test";
 			enhanced.m_customData[TestCustomDataKey] = "preserve_me";
 
-			Require(ItemDataManager.IsEnhanced(enhanced), "Enhanced quality detection");
+			Require(QualityUpgrade.IsEnhanced(enhanced), "Enhanced quality detection");
 			Require(ItemDataManager.SetEnchantment(enhanced, EnchantmentDatabase.FireSpecialization), "Enchantment assignment");
 			Require(ItemDataManager.HasEnchantment(enhanced), "Enchanted equipment detection");
 			Require(ItemDataManager.GetEnchantment(enhanced) == EnchantmentDatabase.FireSpecialization, "Stored enchantment identifier");
@@ -117,7 +118,7 @@ namespace MarsarahForgeOfPotential.Debugging
 			Require(restored.m_crafterID == enhanced.m_crafterID, "Serialized crafter ID preserved");
 			Require(restored.m_crafterName == enhanced.m_crafterName, "Serialized crafter name preserved");
 
-			Require(ItemDataManager.IsEnhanced(restored), "Restored enhanced quality recognized");
+			Require(QualityUpgrade.IsEnhanced(restored), "Restored enhanced quality recognized");
 			Require(ItemDataManager.GetEnchantment(restored) == EnchantmentDatabase.FireSpecialization, "Serialized enchantment preserved");
 			Require(restored.m_customData.TryGetValue(TestCustomDataKey, out string customValue) && customValue == "preserve_me", "Unrelated custom data preserved");
 			Require(ItemDataManager.TryGetEnchantmentDefinition(restored, out _), "Restored enchantment definition resolved");

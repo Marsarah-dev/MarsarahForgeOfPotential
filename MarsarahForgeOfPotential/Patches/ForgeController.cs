@@ -147,29 +147,6 @@ namespace MarsarahForgeOfPotential.Patches
 			return count;
 		}
 
-		public static ForgeValidationResult ValidateUpgrade(Player player, ItemDrop.ItemData item)
-		{
-			if (player == null)
-				return new ForgeValidationResult(ForgeValidationStatus.InvalidPlayer);
-
-			if (item == null)
-				return new ForgeValidationResult(ForgeValidationStatus.InvalidItem);
-
-			Inventory inventory = player.GetInventory();
-
-			if (inventory == null || !inventory.ContainsItem(item))
-				return new ForgeValidationResult(ForgeValidationStatus.ItemNotInInventory);
-
-			ForgeType forge = GetCurrentForge(player);
-
-			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
-				return new ForgeValidationResult(ForgeValidationStatus.UnsupportedEquipment);
-
-			int availableIdols = CountAvailableIdols(player, definition);
-
-			return EquipmentValidator.ValidateUpgrade(item, forge, availableIdols);
-		}
-
 		public static ForgeValidationResult ValidateEnchantment(Player player, ItemDrop.ItemData item, string enchantmentId)
 		{
 			if (player == null)

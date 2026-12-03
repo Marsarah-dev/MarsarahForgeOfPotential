@@ -55,40 +55,40 @@ namespace MarsarahForgeOfPotential.Debugging
 			Require(EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition), "Equipment registry lookup");
 
 			// Invalid equipment and stations
-			Expect(EquipmentValidator.ValidateUpgrade(null, ForgeType.Original, 2), ForgeValidationStatus.InvalidItem, "Null item rejected");
+			Expect(QualityUpgrade.ValidateUpgrade(null, ForgeType.Original, 2), ForgeValidationStatus.InvalidItem, "Null item rejected");
 
 			item.m_quality = definition.NaturalMaxQuality;
 
-			Expect(EquipmentValidator.ValidateUpgrade(item, ForgeType.None, 2), ForgeValidationStatus.InvalidForge, "Non-FOP station rejected");
+			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.None, 2), ForgeValidationStatus.InvalidForge, "Non-FOP station rejected");
 
 			// Below natural maximum
 			for (int quality = 1; quality < definition.NaturalMaxQuality; quality++)
 			{
 				item.m_quality = quality;
 
-				Require(!EquipmentValidator.CanShowUpgrade(item, ForgeType.Original), $"Q{quality} hidden in Upgrade tab");
+				Require(!QualityUpgrade.CanShowUpgrade(item, ForgeType.Original), $"Q{quality} hidden in Upgrade tab");
 				Require(!EquipmentValidator.CanShowEnchantment(item, ForgeType.Original), $"Q{quality} hidden in Enchant tab");
 
-				Expect(EquipmentValidator.ValidateUpgrade(item, ForgeType.Original, 2), ForgeValidationStatus.BelowNaturalMaximum, $"Q{quality} upgrade rejected");
+				Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 2), ForgeValidationStatus.BelowNaturalMaximum, $"Q{quality} upgrade rejected");
 				Expect(EquipmentValidator.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 1), ForgeValidationStatus.NotEnhanced, $"Q{quality} enchantment rejected");
 			}
 
 			// Natural maximum
 			item.m_quality = definition.NaturalMaxQuality;
 
-			Require(EquipmentValidator.CanShowUpgrade(item, ForgeType.Original), "Q4 visible in Upgrade tab");
+			Require(QualityUpgrade.CanShowUpgrade(item, ForgeType.Original), "Q4 visible in Upgrade tab");
 			Require(!EquipmentValidator.CanShowEnchantment(item, ForgeType.Original), "Q4 hidden in Enchant tab");
 
-			Expect(EquipmentValidator.ValidateUpgrade(item, ForgeType.Original, 0), ForgeValidationStatus.InsufficientIdols, "Upgrade with zero idols rejected");
-			Expect(EquipmentValidator.ValidateUpgrade(item, ForgeType.Original, 1), ForgeValidationStatus.InsufficientIdols, "Upgrade with one idol rejected");
+			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 0), ForgeValidationStatus.InsufficientIdols, "Upgrade with zero idols rejected");
+			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 1), ForgeValidationStatus.InsufficientIdols, "Upgrade with one idol rejected");
 
-			ForgeValidationResult validUpgrade = EquipmentValidator.ValidateUpgrade(item, ForgeType.Original, 2);
+			ForgeValidationResult validUpgrade = QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 2);
 
 			Expect(validUpgrade, ForgeValidationStatus.Allowed, "Q4 upgrade with two idols allowed");
 			Require(validUpgrade.IdolCost == 2, "Correct upgrade idol cost");
 
-			Expect(EquipmentValidator.ValidateUpgrade(item, ForgeType.Original, 10), ForgeValidationStatus.Allowed, "Upgrade with surplus idols allowed");
-			Expect(EquipmentValidator.ValidateUpgrade(item, ForgeType.Lesser, 2), ForgeValidationStatus.Allowed, "LFOP Bronze Sword upgrade permitted");
+			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 10), ForgeValidationStatus.Allowed, "Upgrade with surplus idols allowed");
+			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Lesser, 2), ForgeValidationStatus.Allowed, "LFOP Bronze Sword upgrade permitted");
 
 			Expect(EquipmentValidator.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 1), ForgeValidationStatus.NotEnhanced, "Q4 enchantment rejected");
 
@@ -97,10 +97,10 @@ namespace MarsarahForgeOfPotential.Debugging
 			// Enhanced quality
 			item.m_quality = definition.EnhancedMaxQuality;
 
-			Require(!EquipmentValidator.CanShowUpgrade(item, ForgeType.Original), "Q5 hidden in Upgrade tab");
+			Require(!QualityUpgrade.CanShowUpgrade(item, ForgeType.Original), "Q5 hidden in Upgrade tab");
 			Require(EquipmentValidator.CanShowEnchantment(item, ForgeType.Original), "Q5 visible in Enchant tab");
 
-			Expect(EquipmentValidator.ValidateUpgrade(item, ForgeType.Original, 10), ForgeValidationStatus.AlreadyEnhanced, "Repeated quality upgrade rejected");
+			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 10), ForgeValidationStatus.AlreadyEnhanced, "Repeated quality upgrade rejected");
 
 			Expect(EquipmentValidator.ValidateEnchantment(item, ForgeType.Original, "invalid_test_enchantment", 1), ForgeValidationStatus.InvalidEnchantment, "Unknown enchantment rejected");
 
@@ -123,15 +123,15 @@ namespace MarsarahForgeOfPotential.Debugging
 			// Invalid quality values
 			item.m_quality = definition.EnhancedMaxQuality + 1;
 
-			Require(!EquipmentValidator.CanShowUpgrade(item, ForgeType.Original), "Q6 hidden in Upgrade tab");
+			Require(!QualityUpgrade.CanShowUpgrade(item, ForgeType.Original), "Q6 hidden in Upgrade tab");
 			Require(!EquipmentValidator.CanShowEnchantment(item, ForgeType.Original), "Q6 hidden in Enchant tab");
 
-			Expect(EquipmentValidator.ValidateUpgrade(item, ForgeType.Original, 10), ForgeValidationStatus.InvalidQuality, "Q6 upgrade rejected");
+			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 10), ForgeValidationStatus.InvalidQuality, "Q6 upgrade rejected");
 			Expect(EquipmentValidator.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 10), ForgeValidationStatus.InvalidQuality, "Q6 enchantment rejected");
 
 			item.m_quality = 0;
 
-			Expect(EquipmentValidator.ValidateUpgrade(item, ForgeType.Original, 2), ForgeValidationStatus.InvalidQuality, "Q0 upgrade rejected");
+			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 2), ForgeValidationStatus.InvalidQuality, "Q0 upgrade rejected");
 
 			// Unsupported equipment
 			var unsupportedPrefab = ObjectDB.instance.GetItemPrefab("Wood");
@@ -142,9 +142,9 @@ namespace MarsarahForgeOfPotential.Debugging
 			ItemDrop.ItemData unsupported = unsupportedPrefab.GetComponent<ItemDrop>().m_itemData.Clone();
 			unsupported.m_dropPrefab = unsupportedPrefab;
 
-			Expect(EquipmentValidator.ValidateUpgrade(unsupported, ForgeType.Original, 2), ForgeValidationStatus.UnsupportedEquipment, "Unregistered item rejected");
+			Expect(QualityUpgrade.ValidateUpgrade(unsupported, ForgeType.Original, 2), ForgeValidationStatus.UnsupportedEquipment, "Unregistered item rejected");
 
-			Require(!EquipmentValidator.CanShowUpgrade(unsupported, ForgeType.Original), "Unregistered item hidden");
+			Require(!QualityUpgrade.CanShowUpgrade(unsupported, ForgeType.Original), "Unregistered item hidden");
 		}
 
 		private static void Expect(ForgeValidationResult result, ForgeValidationStatus expected, string description)

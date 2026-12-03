@@ -7,27 +7,9 @@ namespace MarsarahForgeOfPotential.Managers
 {
 	internal static class EquipmentValidator
 	{
-		public static bool IsForgeAllowed(EquipmentDefinition definition, ForgeType forge)
-		{
-			if (definition == null)
-				return false;
-
-			switch (forge)
-			{
-				case ForgeType.Original:
-					return true;
-
-				case ForgeType.Lesser:
-					return definition.AllowedForges == ForgeAccess.Both;
-
-				default:
-					return false;
-			}
-		}
-
 		public static bool CanShowUpgrade(ItemDrop.ItemData item, ForgeType forge)
 		{
-			ForgeValidationStatus status = ValidateEquipment(item, forge, out EquipmentDefinition definition);
+			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
 
 			if (status != ForgeValidationStatus.Allowed)
 				return false;
@@ -37,7 +19,7 @@ namespace MarsarahForgeOfPotential.Managers
 
 		public static bool CanShowEnchantment(ItemDrop.ItemData item, ForgeType forge)
 		{
-			ForgeValidationStatus status = ValidateEquipment(item, forge, out EquipmentDefinition definition);
+			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
 
 			if (status != ForgeValidationStatus.Allowed)
 				return false;
@@ -47,7 +29,7 @@ namespace MarsarahForgeOfPotential.Managers
 
 		public static ForgeValidationResult ValidateUpgrade(ItemDrop.ItemData item, ForgeType forge, int availableIdols)
 		{
-			ForgeValidationStatus status = ValidateEquipment(item, forge, out EquipmentDefinition definition);
+			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
 
 			if (status != ForgeValidationStatus.Allowed)
 				return new ForgeValidationResult(status);
@@ -66,7 +48,7 @@ namespace MarsarahForgeOfPotential.Managers
 
 		public static ForgeValidationResult ValidateEnchantment(ItemDrop.ItemData item, ForgeType forge, string enchantmentId, int availableIdols)
 		{
-			ForgeValidationStatus status = ValidateEquipment(item, forge, out EquipmentDefinition definition);
+			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
 
 			if (status != ForgeValidationStatus.Allowed)
 				return new ForgeValidationResult(status);
@@ -94,28 +76,6 @@ namespace MarsarahForgeOfPotential.Managers
 				return new ForgeValidationResult(ForgeValidationStatus.InsufficientIdols, idolCost);
 
 			return new ForgeValidationResult(ForgeValidationStatus.Allowed, idolCost);
-		}
-
-		private static ForgeValidationStatus ValidateEquipment(ItemDrop.ItemData item, ForgeType forge, out EquipmentDefinition definition)
-		{
-			definition = null;
-
-			if (item == null || item.m_dropPrefab == null || item.m_shared == null)
-				return ForgeValidationStatus.InvalidItem;
-
-			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out definition))
-				return ForgeValidationStatus.UnsupportedEquipment;
-
-			if (forge != ForgeType.Original && forge != ForgeType.Lesser)
-				return ForgeValidationStatus.InvalidForge;
-
-			if (!IsForgeAllowed(definition, forge))
-				return ForgeValidationStatus.ForgeNotAllowed;
-
-			if (item.m_quality < 1 || item.m_quality > definition.EnhancedMaxQuality)
-				return ForgeValidationStatus.InvalidQuality;
-
-			return ForgeValidationStatus.Allowed;
 		}
 	}
 }

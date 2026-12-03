@@ -1,10 +1,51 @@
 ﻿
-using MarsarahForgeOfPotential.Models;
 using MarsarahForgeOfPotential.Database;
+using MarsarahForgeOfPotential.Managers;
 
-namespace MarsarahForgeOfPotential.Managers
+namespace MarsarahForgeOfPotential.Patches
 {
-	internal static class ForgeContextManager
+	internal enum ForgeType
+	{
+		None,
+		Lesser,
+		Original
+	}
+
+	internal enum ForgeValidationStatus
+	{
+		InvalidItem,
+		Allowed,
+		UnsupportedEquipment,
+		InvalidForge,
+		ForgeNotAllowed,
+		InvalidQuality,
+		BelowNaturalMaximum,
+		AlreadyEnhanced,
+		NotEnhanced,
+		UpgradeOnly,
+		InvalidEnchantment,
+		EnchantmentNotAllowed,
+		AlreadyEnchanted,
+		InsufficientIdols,
+		InvalidPlayer,
+		ItemNotInInventory
+	}
+
+	internal readonly struct ForgeValidationResult
+	{
+		public ForgeValidationStatus Status { get; }
+		public int IdolCost { get; }
+
+		public bool IsAllowed => Status == ForgeValidationStatus.Allowed;
+
+		public ForgeValidationResult(ForgeValidationStatus status, int idolCost = 0)
+		{
+			Status = status;
+			IdolCost = idolCost;
+		}
+	}
+
+	internal static class ForgeController
 	{
 		private const string OriginalForgePrefab = "UpgradeStation";
 
@@ -32,6 +73,46 @@ namespace MarsarahForgeOfPotential.Managers
 				return ForgeType.None;
 
 			return GetForgeType(station);
+		}
+
+		public static bool IsForgeAllowed(EquipmentDefinition definition, ForgeType forge)
+		{
+			if (definition == null)
+				return false;
+
+			switch (forge)
+			{
+				case ForgeType.Original:
+					return true;
+
+				case ForgeType.Lesser:
+					return definition.AllowedForges == ForgeAccess.Both;
+
+				default:
+					return false;
+			}
+		}
+
+		internal static ForgeValidationStatus ValidateEquipment(ItemDrop.ItemData item, ForgeType forge, out EquipmentDefinition definition)
+		{
+			definition = null;
+
+			if (item == null || item.m_dropPrefab == null || item.m_shared == null)
+				return ForgeValidationStatus.InvalidItem;
+
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out definition))
+				return ForgeValidationStatus.UnsupportedEquipment;
+
+			if (forge != ForgeType.Original && forge != ForgeType.Lesser)
+				return ForgeValidationStatus.InvalidForge;
+
+			if (!IsForgeAllowed(definition, forge))
+				return ForgeValidationStatus.ForgeNotAllowed;
+
+			if (item.m_quality < 1 || item.m_quality > definition.EnhancedMaxQuality)
+				return ForgeValidationStatus.InvalidQuality;
+
+			return ForgeValidationStatus.Allowed;
 		}
 
 		public static bool IsEligibleIdol(ItemDrop.ItemData item, EquipmentDefinition definition)

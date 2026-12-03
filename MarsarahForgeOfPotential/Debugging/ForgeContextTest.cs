@@ -3,6 +3,7 @@ using System;
 using MarsarahForgeOfPotential.Managers;
 using MarsarahForgeOfPotential.Models;
 using MarsarahForgeOfPotential.Database;
+using MarsarahForgeOfPotential.Patches;
 
 namespace MarsarahForgeOfPotential.Debugging
 {
@@ -20,7 +21,7 @@ namespace MarsarahForgeOfPotential.Debugging
 			try
 			{
 				CraftingStation station = player.GetCurrentCraftingStation();
-				ForgeType forge = ForgeContextManager.GetCurrentForge(player);
+				ForgeType forge = ForgeController.GetCurrentForge(player);
 
 				log.Info($"Active station: {station?.name ?? "None"}");
 				log.Info($"Detected Forge type: {forge}");
@@ -42,7 +43,7 @@ namespace MarsarahForgeOfPotential.Debugging
 					log.Info($"   Inventory position: {item.m_gridPos.x}, {item.m_gridPos.y}");
 					log.Info($"   Equipped: {item.m_equipped}");
 
-					int availableIdols = ForgeContextManager.CountAvailableIdols(player, definition);
+					int availableIdols = ForgeController.CountAvailableIdols(player, definition);
 
 					log.Info($"   Required idol: {definition.IdolPrefabName}");
 					log.Info($"   Available idols: {availableIdols}");
@@ -50,14 +51,14 @@ namespace MarsarahForgeOfPotential.Debugging
 					log.Info($"   Visible in Upgrade tab: {EquipmentValidator.CanShowUpgrade(item, forge)}");
 					log.Info($"   Visible in Enchant tab: {EquipmentValidator.CanShowEnchantment(item, forge)}");
 
-					ForgeValidationResult upgrade = ForgeContextManager.ValidateUpgrade(player, item);
+					ForgeValidationResult upgrade = ForgeController.ValidateUpgrade(player, item);
 
 					log.Info($"   Upgrade validation: {upgrade.Status}");
 					log.Info($"   Upgrade idol cost: {upgrade.IdolCost}");
 
 					foreach (string enchantmentId in definition.AllowedEnchantments)
 					{
-						ForgeValidationResult enchantment = ForgeContextManager.ValidateEnchantment(player, item, enchantmentId);
+						ForgeValidationResult enchantment = ForgeController.ValidateEnchantment(player, item, enchantmentId);
 
 						log.Info($"   Enchantment: {enchantmentId}");
 						log.Info($"      Validation: {enchantment.Status}");

@@ -31,7 +31,7 @@ namespace MarsarahForgeOfPotential.Patches
 				if (player == null)
 					return true;
 
-				ForgeType forge = ForgeContextManager.GetForgeType(player.GetCurrentCraftingStation());
+				ForgeType forge = ForgeController.GetForgeType(player.GetCurrentCraftingStation());
 
 				if (forge != ForgeType.Original)
 					return true;
@@ -42,7 +42,7 @@ namespace MarsarahForgeOfPotential.Patches
 				if (!EquipmentValidator.CanShowUpgrade(item, forge))
 					return false;
 
-				canCraft = ForgeContextManager.ValidateUpgrade(player, item).IsAllowed;
+				canCraft = ForgeController.ValidateUpgrade(player, item).IsAllowed;
 
 				return true;
 			}
@@ -61,7 +61,7 @@ namespace MarsarahForgeOfPotential.Patches
 
 				CraftingStation station = player.GetCurrentCraftingStation();
 
-				if (ForgeContextManager.GetForgeType(station) != ForgeType.Original)
+				if (ForgeController.GetForgeType(station) != ForgeType.Original)
 				{
 					ClearPendingUpgrade();
 					return true;
@@ -123,7 +123,7 @@ namespace MarsarahForgeOfPotential.Patches
 			{
 				CraftingStation station = player?.GetCurrentCraftingStation();
 
-				bool isOriginalForge = ForgeContextManager.GetForgeType(station) == ForgeType.Original;
+				bool isOriginalForge = ForgeController.GetForgeType(station) == ForgeType.Original;
 
 				if (!isOriginalForge && pendingItem == null)
 				{
@@ -213,7 +213,7 @@ namespace MarsarahForgeOfPotential.Patches
 				return false;
 			}
 
-			ForgeValidationResult validation = ForgeContextManager.ValidateUpgrade(player, item);
+			ForgeValidationResult validation = ForgeController.ValidateUpgrade(player, item);
 
 			if (!validation.IsAllowed)
 			{
@@ -251,7 +251,7 @@ namespace MarsarahForgeOfPotential.Patches
 
 		private static bool TryUpgrade(Player player, ItemDrop.ItemData item, CraftingStation station)
 		{
-			ForgeValidationResult validation = ForgeContextManager.ValidateUpgrade(player, item);
+			ForgeValidationResult validation = ForgeController.ValidateUpgrade(player, item);
 
 			if (!validation.IsAllowed)
 				return false;
@@ -269,7 +269,7 @@ namespace MarsarahForgeOfPotential.Patches
 			// Prepare the entire resource consumption plan before modifying anything.
 			foreach (ItemDrop.ItemData resource in items)
 			{
-				if (!ForgeContextManager.IsEligibleIdol(resource, definition))
+				if (!ForgeController.IsEligibleIdol(resource, definition))
 					continue;
 
 				int amount = Math.Min(resource.m_stack, remainingCost);

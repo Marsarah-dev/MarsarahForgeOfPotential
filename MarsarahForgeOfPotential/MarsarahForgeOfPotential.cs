@@ -3,6 +3,7 @@ using BepInEx;
 using HarmonyLib;
 using MarsarahForgeOfPotential.Managers;
 using MarsarahForgeOfPotential.Registry;
+using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential
 {
@@ -24,7 +25,7 @@ namespace MarsarahForgeOfPotential
 			ConfigManager.Init(Config);
 
 			EnchantmentRegistry.Initialize();
-			EquipmentRegistry.Initialize();
+			EquipmentDatabase.Initialize();
 
 			harmony.PatchAll();
 

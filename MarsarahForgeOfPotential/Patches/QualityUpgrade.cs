@@ -6,6 +6,7 @@ using HarmonyLib;
 using UnityEngine;
 using MarsarahForgeOfPotential.Managers;
 using MarsarahForgeOfPotential.Models;
+using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Patches
 {
@@ -127,7 +128,7 @@ namespace MarsarahForgeOfPotential.Patches
 				if (!isOriginalForge && pendingItem == null)
 				{
 					// Preserve the natural maximum at ordinary crafting stations.
-					if ((station == null || !station.m_upgrader) && ItemDataManager.TryGetEquipmentDefinition(___m_craftUpgradeItem, out EquipmentDefinition equipment))
+					if ((station == null || !station.m_upgrader) && EquipmentDatabase.TryGetEquipmentDefinition(___m_craftUpgradeItem, out EquipmentDefinition equipment))
 					{
 						if (___m_craftUpgradeItem.m_quality >= equipment.NaturalMaxQuality)
 							return false;
@@ -255,7 +256,7 @@ namespace MarsarahForgeOfPotential.Patches
 			if (!validation.IsAllowed)
 				return false;
 
-			if (!ItemDataManager.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
 				return false;
 
 			Inventory inventory = player.GetInventory();

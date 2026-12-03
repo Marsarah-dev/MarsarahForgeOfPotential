@@ -3,6 +3,7 @@ using System;
 using MarsarahForgeOfPotential.Managers;
 using MarsarahForgeOfPotential.Models;
 using MarsarahForgeOfPotential.Registry;
+using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Debugging
 {
@@ -51,7 +52,7 @@ namespace MarsarahForgeOfPotential.Debugging
 			ItemDrop.ItemData original = itemDrop.m_itemData.Clone();
 			original.m_dropPrefab = prefab;
 
-			Require(ItemDataManager.TryGetEquipmentDefinition(original, out EquipmentDefinition equipment), "Equipment registry lookup");
+			Require(EquipmentDatabase.TryGetEquipmentDefinition(original, out EquipmentDefinition equipment), "Equipment registry lookup");
 
 			int originalSharedMaxQuality = original.m_shared.m_maxQuality;
 

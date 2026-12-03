@@ -2,6 +2,7 @@
 using System.Linq;
 using MarsarahForgeOfPotential.Models;
 using MarsarahForgeOfPotential.Registry;
+using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Managers
 {
@@ -103,7 +104,7 @@ namespace MarsarahForgeOfPotential.Managers
 			if (item == null || item.m_dropPrefab == null || item.m_shared == null)
 				return ForgeValidationStatus.InvalidItem;
 
-			if (!ItemDataManager.TryGetEquipmentDefinition(item, out definition))
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out definition))
 				return ForgeValidationStatus.UnsupportedEquipment;
 
 			if (forge != ForgeType.Original && forge != ForgeType.Lesser)

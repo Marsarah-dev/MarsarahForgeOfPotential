@@ -2,7 +2,7 @@
 using System;
 using MarsarahForgeOfPotential.Managers;
 using MarsarahForgeOfPotential.Models;
-using MarsarahForgeOfPotential.Registry;
+using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Debugging
 {
@@ -30,7 +30,7 @@ namespace MarsarahForgeOfPotential.Debugging
 
 				foreach (ItemDrop.ItemData item in player.GetInventory().GetAllItems())
 				{
-					if (!ItemDataManager.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
+					if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
 						continue;
 
 					equipmentCount++;

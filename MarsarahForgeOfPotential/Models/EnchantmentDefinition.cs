@@ -1,4 +1,6 @@
 ﻿
+using MarsarahForgeOfPotential.Database;
+
 namespace MarsarahForgeOfPotential.Models
 {
 	internal abstract class EnchantmentDefinition

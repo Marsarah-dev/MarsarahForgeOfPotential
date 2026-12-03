@@ -3,6 +3,7 @@ using System;
 using MarsarahForgeOfPotential.Managers;
 using MarsarahForgeOfPotential.Models;
 using MarsarahForgeOfPotential.Registry;
+using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Debugging
 {
@@ -52,7 +53,7 @@ namespace MarsarahForgeOfPotential.Debugging
 
 			ItemDataManager.RemoveEnchantment(item);
 
-			Require(ItemDataManager.TryGetEquipmentDefinition(item, out EquipmentDefinition definition), "Equipment registry lookup");
+			Require(EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition), "Equipment registry lookup");
 
 			// Invalid equipment and stations
 			Expect(EquipmentValidator.ValidateUpgrade(null, ForgeType.Original, 2), ForgeValidationStatus.InvalidItem, "Null item rejected");

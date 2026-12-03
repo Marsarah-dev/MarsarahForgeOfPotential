@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using MarsarahForgeOfPotential.Managers;
 using MarsarahForgeOfPotential.Models;
+using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Registry
 {

@@ -1,5 +1,6 @@
 ﻿
 using MarsarahForgeOfPotential.Models;
+using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Managers
 {
@@ -80,7 +81,7 @@ namespace MarsarahForgeOfPotential.Managers
 
 			ForgeType forge = GetCurrentForge(player);
 
-			if (!ItemDataManager.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
 				return new ForgeValidationResult(ForgeValidationStatus.UnsupportedEquipment);
 
 			int availableIdols = CountAvailableIdols(player, definition);
@@ -103,7 +104,7 @@ namespace MarsarahForgeOfPotential.Managers
 
 			ForgeType forge = GetCurrentForge(player);
 
-			if (!ItemDataManager.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
 				return new ForgeValidationResult(ForgeValidationStatus.UnsupportedEquipment);
 
 			int availableIdols = CountAvailableIdols(player, definition);

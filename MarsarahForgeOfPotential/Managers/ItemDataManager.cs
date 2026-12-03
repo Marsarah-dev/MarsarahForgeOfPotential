@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MarsarahForgeOfPotential.Models;
 using MarsarahForgeOfPotential.Registry;
+using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Managers
 {
@@ -12,19 +13,9 @@ namespace MarsarahForgeOfPotential.Managers
 
 		internal const string EnchantmentKey = MarsarahForgeOfPotential.ModGUID + ".enchantment";
 
-		public static bool TryGetEquipmentDefinition(ItemDrop.ItemData item, out EquipmentDefinition definition)
-		{
-			definition = null;
-
-			if (item == null || item.m_dropPrefab == null)
-				return false;
-
-			return EquipmentRegistry.TryGet(item.m_dropPrefab.name, out definition);
-		}
-
 		public static bool IsEnhanced(ItemDrop.ItemData item)
 		{
-			if (!TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
 				return false;
 
 			return item.m_quality > definition.NaturalMaxQuality;
@@ -50,7 +41,7 @@ namespace MarsarahForgeOfPotential.Managers
 		{
 			definition = null;
 
-			if (!TryGetEquipmentDefinition(item, out EquipmentDefinition equipment))
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition equipment))
 				return false;
 
 			string enchantmentId = GetEnchantment(item);
@@ -63,7 +54,7 @@ namespace MarsarahForgeOfPotential.Managers
 
 		public static bool SetEnchantment(ItemDrop.ItemData item, string enchantmentId)
 		{
-			if (!TryGetEquipmentDefinition(item, out EquipmentDefinition equipment))
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition equipment))
 				return false;
 
 			if (string.IsNullOrEmpty(enchantmentId) || !EnchantmentRegistry.TryGet(enchantmentId, out _))

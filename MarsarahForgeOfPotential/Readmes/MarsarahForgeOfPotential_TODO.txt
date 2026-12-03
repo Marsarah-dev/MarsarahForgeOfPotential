@@ -1,0 +1,173 @@
+﻿
+MARSARAH FORGE OF POTENTIAL TODO
+================================
+
+============================================================
+IMPLEMENTED - NOT RELEASED 
+============================================================
+
+A. Fixes
+-----------------------
+
+B. Updates
+-----------------------
+
+C. New Features
+-----------------------
+* Quality Upgrades
+  - Guaranteed additional quality upgrade beyond the natural maximum.
+  - Requires two appropriate Idols of Potential.
+  - Preserves the original equipment instance and inventory position.
+  - Restores full durability, consistent with normal equipment upgrades.
+  - Equipment below its natural maximum quality is excluded from the Upgrade tab.
+  - Initial implementation tested with the Bronze Sword.
+
+D. Others
+-----------------------
+* Created the standalone mod foundation.
+* Created centralized equipment and enchantment databases.
+* Implemented individual equipment enchantment data storage.
+* Implemented equipment eligibility and Forge restrictions.
+* Added debugging tools and regression tests.
+* Restructured the project to follow the conventions of the other Marsarah mods.
+
+E. In Progress
+-----------------------
+* Complete quality upgrade testing after project restructuring.
+
+
+============================================================
+TO IMPLEMENT / TEST
+============================================================
+
+A. Fixes
+-------------------------------
+* Replace the native single-idol requirement display with the actual upgrade cost.
+* Remove native upgrade failure chances and destruction warnings.
+
+B. Quality Upgrades
+-------------------------------
+* Review and simplify the equipment database structure before populating it.
+* Populate the equipment database using the finalized equipment decisions.
+* Implement equipment-specific additional quality benefits.
+* Verify that ordinary crafting stations cannot exceed the natural maximum quality.
+
+C. Enchantments
+-------------------------------
+* Populate the enchantment database with all 18 approved enchantments.
+* Implement initial enchantment and replacement transactions.
+* Implement all enchantment effects and equipment-specific restrictions.
+* Prevent enchantment stacking and identical enchantment replacement.
+* Preserve equipment durability when applying or replacing enchantments.
+
+D. Forge of Potential
+-------------------------------
+* Implement the Lesser Forge of Potential.
+* Implement natural location generation and placement restrictions.
+* Remove the location-specific building restrictions around both Forges.
+* Implement visual differentiation between the two Forges.
+* Implement the three Forge-related Hugin tutorials.
+
+E. Idols of Potential
+-------------------------------
+* Implement the finalized exploration reward sources.
+* Implement boss and miniboss idol rewards.
+* Implement approved idol type distribution and drop probabilities.
+* Respect world resource modifiers where applicable.
+* Preserve unrelated vanilla loot.
+
+F. User Interface
+-------------------------------
+* Implement dedicated Upgrade and Enchant tabs.
+* Display correct equipment eligibility and idol requirements.
+* Display valid enchantments and resulting equipment statistics.
+* Display current enchantments and replacement information.
+* Implement equipment tooltip additions.
+* Implement special quality benefit descriptions.
+* Implement enchantment icons and inventory/hotbar indicators.
+* Implement appropriate transaction notifications, effects and sounds.
+* Implement persistent elemental weapon effects.
+* Verify controller navigation.
+
+G. Compatibility
+-------------------------------
+* MarsarahTweaks
+  - Extra Armor Stats.
+  - Gear Speed Modifications (armor only).
+  - Improved Dyrnwyn Damage.
+  - Bigger Wisp Radius.
+  - Adjustable Hoe Radius.
+  - Gear Upgrade Unlock.
+  - Automatic Progression Halt.
+  - Early Linen Cape.
+
+* MarsarahUI
+  - Crafting Tabs exclusion at both Forges.
+  - Equipment quality and durability indicators.
+  - Show Owned Resources.
+  - Equipment tooltips and enchantment indicators.
+  - Smart Biome Indicator.
+
+* MarsarahBuildPieces
+  - Verify additional Hammer rotation options with custom build pieces.
+
+* Verify standalone functionality without other Marsarah mods.
+
+H. Testing
+-------------------------------
+* Quality Upgrades
+  - Rerun equipment validation regression tests.
+  - Rerun item persistence regression tests.
+  - Rerun live Forge context tests.
+  - Verify deterministic Bronze Sword upgrade after restructuring.
+  - Verify damaged equipment durability restoration.
+  - Verify insufficient and incorrect idol rejection.
+  - Verify cancellation without resource loss.
+  - Verify transaction with a full inventory.
+  - Verify idol consumption across multiple stacks.
+  - Verify equipped armor upgrades.
+  - Verify preservation of existing equipment custom data.
+  - Verify repeated upgrade prevention.
+  - Verify normal crafting station behavior.
+
+* Enchantments
+  - Test every implemented enchantment.
+  - Test initial enchantment and replacement.
+  - Test equipment-specific enchantment restrictions.
+  - Test upgrade-only equipment.
+  - Test elemental damage calculations.
+  - Test equipped and sheathed weapon effects.
+
+* Persistence
+  - Character save and reload.
+  - Item drop and pickup.
+  - Chest storage and retrieval.
+  - Item transfers between players.
+
+* World Generation
+  - Verify both Forge locations.
+  - Test multiple new world seeds.
+  - Test existing world compatibility.
+  - Verify location uniqueness and persistence.
+
+* Multiplayer
+  - Test hosted multiplayer.
+  - Test dedicated servers.
+  - Verify equipment and enchantment synchronization.
+  - Verify visual effect synchronization.
+  - Verify transaction restrictions.
+
+* General
+  - Test equipment from every biome.
+  - Test performance.
+  - Test configuration changes.
+  - Test compatibility with the other Marsarah mods.
+
+I. Release Preparation
+-------------------------------
+* Finalize configuration options.
+* Finalize localization.
+* Prepare mod descriptions.
+* Prepare README and changelog.
+* Prepare Thunderstore manifest and mod icon.
+* Complete the standard Marsarah Mods pre-release checklist.

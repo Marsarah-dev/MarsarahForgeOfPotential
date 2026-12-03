@@ -1,8 +1,6 @@
 ﻿
 using System;
 using MarsarahForgeOfPotential.Managers;
-using MarsarahForgeOfPotential.Models;
-using MarsarahForgeOfPotential.Registry;
 using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Debugging
@@ -77,9 +75,9 @@ namespace MarsarahForgeOfPotential.Debugging
 			enhanced.m_customData[TestCustomDataKey] = "preserve_me";
 
 			Require(ItemDataManager.IsEnhanced(enhanced), "Enhanced quality detection");
-			Require(ItemDataManager.SetEnchantment(enhanced, EnchantmentRegistry.FireSpecialization), "Enchantment assignment");
+			Require(ItemDataManager.SetEnchantment(enhanced, EnchantmentDatabase.FireSpecialization), "Enchantment assignment");
 			Require(ItemDataManager.HasEnchantment(enhanced), "Enchanted equipment detection");
-			Require(ItemDataManager.GetEnchantment(enhanced) == EnchantmentRegistry.FireSpecialization, "Stored enchantment identifier");
+			Require(ItemDataManager.GetEnchantment(enhanced) == EnchantmentDatabase.FireSpecialization, "Stored enchantment identifier");
 			Require(ItemDataManager.TryGetEnchantmentDefinition(enhanced, out _), "Enchantment registry lookup");
 
 			// Verify that neither the original item nor the shared data changed.
@@ -90,7 +88,7 @@ namespace MarsarahForgeOfPotential.Debugging
 
 			// Verify that invalid assignments cannot overwrite valid enchantments.
 			Require(!ItemDataManager.SetEnchantment(enhanced, "invalid_test_enchantment"), "Unknown enchantment rejected");
-			Require(ItemDataManager.GetEnchantment(enhanced) == EnchantmentRegistry.FireSpecialization, "Existing enchantment preserved after rejection");
+			Require(ItemDataManager.GetEnchantment(enhanced) == EnchantmentDatabase.FireSpecialization, "Existing enchantment preserved after rejection");
 
 			// Serialize using Valheim's native item serialization.
 			ZPackage package = new ZPackage();
@@ -120,7 +118,7 @@ namespace MarsarahForgeOfPotential.Debugging
 			Require(restored.m_crafterName == enhanced.m_crafterName, "Serialized crafter name preserved");
 
 			Require(ItemDataManager.IsEnhanced(restored), "Restored enhanced quality recognized");
-			Require(ItemDataManager.GetEnchantment(restored) == EnchantmentRegistry.FireSpecialization, "Serialized enchantment preserved");
+			Require(ItemDataManager.GetEnchantment(restored) == EnchantmentDatabase.FireSpecialization, "Serialized enchantment preserved");
 			Require(restored.m_customData.TryGetValue(TestCustomDataKey, out string customValue) && customValue == "preserve_me", "Unrelated custom data preserved");
 			Require(ItemDataManager.TryGetEnchantmentDefinition(restored, out _), "Restored enchantment definition resolved");
 

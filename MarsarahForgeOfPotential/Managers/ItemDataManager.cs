@@ -1,8 +1,6 @@
 ﻿
 using System.Collections.Generic;
 using System.Linq;
-using MarsarahForgeOfPotential.Models;
-using MarsarahForgeOfPotential.Registry;
 using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Managers
@@ -49,7 +47,7 @@ namespace MarsarahForgeOfPotential.Managers
 			if (enchantmentId == null || !equipment.AllowedEnchantments.Contains(enchantmentId))
 				return false;
 
-			return EnchantmentRegistry.TryGet(enchantmentId, out definition);
+			return EnchantmentDatabase.TryGet(enchantmentId, out definition);
 		}
 
 		public static bool SetEnchantment(ItemDrop.ItemData item, string enchantmentId)
@@ -57,7 +55,7 @@ namespace MarsarahForgeOfPotential.Managers
 			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition equipment))
 				return false;
 
-			if (string.IsNullOrEmpty(enchantmentId) || !EnchantmentRegistry.TryGet(enchantmentId, out _))
+			if (string.IsNullOrEmpty(enchantmentId) || !EnchantmentDatabase.TryGet(enchantmentId, out _))
 			{
 				log.Warn($"Cannot assign unknown enchantment '{enchantmentId}' to {equipment.PrefabName}.");
 				return false;

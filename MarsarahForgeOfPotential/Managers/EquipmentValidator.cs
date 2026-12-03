@@ -1,7 +1,6 @@
 ﻿
 using System.Linq;
 using MarsarahForgeOfPotential.Models;
-using MarsarahForgeOfPotential.Registry;
 using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Managers
@@ -78,7 +77,7 @@ namespace MarsarahForgeOfPotential.Managers
 			if (item.m_quality != definition.EnhancedMaxQuality)
 				return new ForgeValidationResult(ForgeValidationStatus.NotEnhanced);
 
-			if (!EnchantmentRegistry.TryGet(enchantmentId, out _))
+			if (!EnchantmentDatabase.TryGet(enchantmentId, out _))
 				return new ForgeValidationResult(ForgeValidationStatus.InvalidEnchantment);
 
 			if (!definition.AllowedEnchantments.Contains(enchantmentId))

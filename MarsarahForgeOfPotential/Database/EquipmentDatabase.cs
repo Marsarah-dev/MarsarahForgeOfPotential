@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MarsarahForgeOfPotential.Managers;
-using MarsarahForgeOfPotential.Registry;
 
 namespace MarsarahForgeOfPotential.Database
 {
@@ -81,7 +80,7 @@ namespace MarsarahForgeOfPotential.Database
 		private static readonly Dictionary<string, EquipmentDefinition> definitions = new[]
 		{
 			// Black Forest - Weapons
-			new EquipmentDefinition("SwordBronze", BiomeTier.BlackForest, EquipmentCategory.Weapon, 4, ForgeAccess.Both, "Upgrader1Weapon", 2, 1, 1, EnchantmentRegistry.FireSpecialization)
+			new EquipmentDefinition("SwordBronze", BiomeTier.BlackForest, EquipmentCategory.Weapon, 4, ForgeAccess.Both, "Upgrader1Weapon", 2, 1, 1, EnchantmentDatabase.FireSpecialization)
 
 		}.ToDictionary(x => x.PrefabName, StringComparer.Ordinal);
 
@@ -151,7 +150,7 @@ namespace MarsarahForgeOfPotential.Database
 
 			foreach (string enchantmentId in definition.AllowedEnchantments)
 			{
-				if (!EnchantmentRegistry.TryGet(enchantmentId, out _))
+				if (!EnchantmentDatabase.TryGet(enchantmentId, out _))
 					throw new InvalidOperationException($"Unknown enchantment '{enchantmentId}' registered for {definition.PrefabName}.");
 			}
 		}

@@ -1,6 +1,5 @@
 ﻿
 using MarsarahForgeOfPotential.Database;
-using MarsarahForgeOfPotential.Managers;
 
 namespace MarsarahForgeOfPotential.Patches
 {
@@ -145,29 +144,6 @@ namespace MarsarahForgeOfPotential.Patches
 			}
 
 			return count;
-		}
-
-		public static ForgeValidationResult ValidateEnchantment(Player player, ItemDrop.ItemData item, string enchantmentId)
-		{
-			if (player == null)
-				return new ForgeValidationResult(ForgeValidationStatus.InvalidPlayer);
-
-			if (item == null)
-				return new ForgeValidationResult(ForgeValidationStatus.InvalidItem);
-
-			Inventory inventory = player.GetInventory();
-
-			if (inventory == null || !inventory.ContainsItem(item))
-				return new ForgeValidationResult(ForgeValidationStatus.ItemNotInInventory);
-
-			ForgeType forge = GetCurrentForge(player);
-
-			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
-				return new ForgeValidationResult(ForgeValidationStatus.UnsupportedEquipment);
-
-			int availableIdols = CountAvailableIdols(player, definition);
-
-			return EquipmentValidator.ValidateEnchantment(item, forge, enchantmentId, availableIdols);
 		}
 	}
 }

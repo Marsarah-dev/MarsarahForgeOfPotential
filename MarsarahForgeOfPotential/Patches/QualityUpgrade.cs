@@ -273,7 +273,7 @@ namespace MarsarahForgeOfPotential.Patches
 				return false;
 			}
 
-			ForgeValidationResult validation = QualityUpgrade.ValidateUpgrade(player, item);
+			ForgeValidationResult validation = ValidateUpgrade(player, item);
 
 			if (!validation.IsAllowed)
 			{
@@ -311,7 +311,7 @@ namespace MarsarahForgeOfPotential.Patches
 
 		private static bool TryUpgrade(Player player, ItemDrop.ItemData item, CraftingStation station)
 		{
-			ForgeValidationResult validation = QualityUpgrade.ValidateUpgrade(player, item);
+			ForgeValidationResult validation = ValidateUpgrade(player, item);
 
 			if (!validation.IsAllowed)
 				return false;

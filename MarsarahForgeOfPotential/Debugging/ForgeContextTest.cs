@@ -48,7 +48,7 @@ namespace MarsarahForgeOfPotential.Debugging
 					log.Info($"   Available idols: {availableIdols}");
 
 					log.Info($"   Visible in Upgrade tab: {QualityUpgrade.CanShowUpgrade(item, forge)}");
-					log.Info($"   Visible in Enchant tab: {EquipmentValidator.CanShowEnchantment(item, forge)}");
+					log.Info($"   Visible in Enchant tab: {Enchantments.CanShowEnchantment(item, forge)}");
 
 					ForgeValidationResult upgrade = QualityUpgrade.ValidateUpgrade(player, item);
 
@@ -57,7 +57,7 @@ namespace MarsarahForgeOfPotential.Debugging
 
 					foreach (string enchantmentId in definition.AllowedEnchantments)
 					{
-						ForgeValidationResult enchantment = ForgeController.ValidateEnchantment(player, item, enchantmentId);
+						ForgeValidationResult enchantment = Enchantments.ValidateEnchantment(player, item, enchantmentId);
 
 						log.Info($"   Enchantment: {enchantmentId}");
 						log.Info($"      Validation: {enchantment.Status}");

@@ -59,10 +59,10 @@ namespace MarsarahForgeOfPotential.Debugging
 			original.m_durability = original.GetMaxDurability();
 			original.m_stack = 1;
 
-			ItemDataManager.RemoveEnchantment(original);
+			Enchantments.RemoveEnchantment(original);
 
 			Require(!QualityUpgrade.IsEnhanced(original), "Natural maximum quality is not enhanced");
-			Require(!ItemDataManager.HasEnchantment(original), "Unenchanted equipment detection");
+			Require(!Enchantments.HasEnchantment(original), "Unenchanted equipment detection");
 
 			// Prepare an independent enhanced equipment instance.
 			ItemDrop.ItemData enhanced = original.Clone();
@@ -76,20 +76,20 @@ namespace MarsarahForgeOfPotential.Debugging
 			enhanced.m_customData[TestCustomDataKey] = "preserve_me";
 
 			Require(QualityUpgrade.IsEnhanced(enhanced), "Enhanced quality detection");
-			Require(ItemDataManager.SetEnchantment(enhanced, EnchantmentDatabase.FireSpecialization), "Enchantment assignment");
-			Require(ItemDataManager.HasEnchantment(enhanced), "Enchanted equipment detection");
-			Require(ItemDataManager.GetEnchantment(enhanced) == EnchantmentDatabase.FireSpecialization, "Stored enchantment identifier");
-			Require(ItemDataManager.TryGetEnchantmentDefinition(enhanced, out _), "Enchantment registry lookup");
+			Require(Enchantments.SetEnchantment(enhanced, EnchantmentDatabase.FireSpecialization), "Enchantment assignment");
+			Require(Enchantments.HasEnchantment(enhanced), "Enchanted equipment detection");
+			Require(Enchantments.GetEnchantment(enhanced) == EnchantmentDatabase.FireSpecialization, "Stored enchantment identifier");
+			Require(Enchantments.TryGetEnchantmentDefinition(enhanced, out _), "Enchantment registry lookup");
 
 			// Verify that neither the original item nor the shared data changed.
 			Require(original.m_quality == equipment.NaturalMaxQuality, "Original item quality preserved");
-			Require(!ItemDataManager.HasEnchantment(original), "Original item remains unenchanted");
+			Require(!Enchantments.HasEnchantment(original), "Original item remains unenchanted");
 			Require(!original.m_customData.ContainsKey(TestCustomDataKey), "Independent custom data dictionaries");
 			Require(enhanced.m_shared.m_maxQuality == originalSharedMaxQuality, "Shared maximum quality unchanged");
 
 			// Verify that invalid assignments cannot overwrite valid enchantments.
-			Require(!ItemDataManager.SetEnchantment(enhanced, "invalid_test_enchantment"), "Unknown enchantment rejected");
-			Require(ItemDataManager.GetEnchantment(enhanced) == EnchantmentDatabase.FireSpecialization, "Existing enchantment preserved after rejection");
+			Require(!Enchantments.SetEnchantment(enhanced, "invalid_test_enchantment"), "Unknown enchantment rejected");
+			Require(Enchantments.GetEnchantment(enhanced) == EnchantmentDatabase.FireSpecialization, "Existing enchantment preserved after rejection");
 
 			// Serialize using Valheim's native item serialization.
 			ZPackage package = new ZPackage();
@@ -119,15 +119,15 @@ namespace MarsarahForgeOfPotential.Debugging
 			Require(restored.m_crafterName == enhanced.m_crafterName, "Serialized crafter name preserved");
 
 			Require(QualityUpgrade.IsEnhanced(restored), "Restored enhanced quality recognized");
-			Require(ItemDataManager.GetEnchantment(restored) == EnchantmentDatabase.FireSpecialization, "Serialized enchantment preserved");
+			Require(Enchantments.GetEnchantment(restored) == EnchantmentDatabase.FireSpecialization, "Serialized enchantment preserved");
 			Require(restored.m_customData.TryGetValue(TestCustomDataKey, out string customValue) && customValue == "preserve_me", "Unrelated custom data preserved");
-			Require(ItemDataManager.TryGetEnchantmentDefinition(restored, out _), "Restored enchantment definition resolved");
+			Require(Enchantments.TryGetEnchantmentDefinition(restored, out _), "Restored enchantment definition resolved");
 
 			// Verify that removing the enchantment affects only this instance.
-			Require(ItemDataManager.RemoveEnchantment(restored), "Enchantment removal");
-			Require(!ItemDataManager.HasEnchantment(restored), "Removed enchantment no longer present");
+			Require(Enchantments.RemoveEnchantment(restored), "Enchantment removal");
+			Require(!Enchantments.HasEnchantment(restored), "Removed enchantment no longer present");
 			Require(restored.m_customData.ContainsKey(TestCustomDataKey), "Unrelated custom data survives removal");
-			Require(ItemDataManager.HasEnchantment(enhanced), "Original enhanced instance remains enchanted");
+			Require(Enchantments.HasEnchantment(enhanced), "Original enhanced instance remains enchanted");
 			Require(restored.m_quality == equipment.EnhancedMaxQuality, "Quality unaffected by enchantment removal");
 			Require(original.m_shared.m_maxQuality == originalSharedMaxQuality, "Shared prefab remains unchanged");
 

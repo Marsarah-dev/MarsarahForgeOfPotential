@@ -33,6 +33,17 @@ namespace MarsarahForgeOfPotential.Managers
 			return GetForgeType(station);
 		}
 
+		public static bool IsEligibleIdol(ItemDrop.ItemData item, EquipmentDefinition definition)
+		{
+			if (item == null || definition == null || item.m_dropPrefab == null || item.m_stack <= 0)
+				return false;
+
+			if (item.m_dropPrefab.name != definition.IdolPrefabName)
+				return false;
+
+			return item.m_worldLevel >= Game.m_worldLevel;
+		}
+
 		public static int CountAvailableIdols(Player player, EquipmentDefinition definition)
 		{
 			if (player == null || definition == null)
@@ -47,16 +58,8 @@ namespace MarsarahForgeOfPotential.Managers
 
 			foreach (ItemDrop.ItemData item in inventory.GetAllItems())
 			{
-				if (item == null || item.m_dropPrefab == null || item.m_stack <= 0)
-					continue;
-
-				if (item.m_dropPrefab.name != definition.IdolPrefabName)
-					continue;
-
-				if (item.m_worldLevel < Game.m_worldLevel)
-					continue;
-
-				count += item.m_stack;
+				if (IsEligibleIdol(item, definition))
+					count += item.m_stack;
 			}
 
 			return count;

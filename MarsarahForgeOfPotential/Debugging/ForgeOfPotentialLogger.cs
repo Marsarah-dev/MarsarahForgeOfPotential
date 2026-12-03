@@ -17,10 +17,11 @@ namespace MarsarahForgeOfPotential.Debugging
 		private static readonly bool LogIdolProperties = false;
 		private static readonly bool LogEquipmentRecipes = false;
 		private static readonly bool LogIdolDropSources = false;
-		private static readonly bool LogCraftingTransactions = true;
+		private static readonly bool LogCraftingTransactions = false;
 		private static readonly bool TestItemPersistence = false;
 		private static readonly bool TestEquipmentValidation = false;
 		private static readonly bool TestForgeContext = false;
+		private static readonly bool LogEquipmentProgression = true;
 
 		// Investigation filters
 		private const string EquipmentFilter = "SwordBronze";
@@ -43,7 +44,7 @@ namespace MarsarahForgeOfPotential.Debugging
 			[HarmonyPrepare]
 			private static bool Prepare()
 			{
-				return Enabled && (LogIdolProperties || LogEquipmentRecipes || LogIdolDropSources || TestItemPersistence || TestEquipmentValidation);
+				return Enabled && (LogIdolProperties || LogEquipmentRecipes || LogIdolDropSources || LogEquipmentProgression || TestItemPersistence || TestEquipmentValidation);
 			}
 
 			private static void Postfix()
@@ -57,6 +58,18 @@ namespace MarsarahForgeOfPotential.Debugging
 					catch (Exception ex)
 					{
 						log.Error($"Failed to log Forge of Potential data: {ex}");
+					}
+				}
+
+				if (LogEquipmentProgression)
+				{
+					try
+					{
+						LogProgressionData();
+					}
+					catch (Exception ex)
+					{
+						log.Error($"Failed to log equipment progression data: {ex}");
 					}
 				}
 
@@ -514,6 +527,185 @@ namespace MarsarahForgeOfPotential.Debugging
 		private static bool MatchesEquipment(string prefabName)
 		{
 			return string.IsNullOrEmpty(EquipmentFilter) || string.Equals(prefabName, EquipmentFilter, StringComparison.OrdinalIgnoreCase);
+		}
+
+		private static void LogProgressionData()
+		{
+			if (ObjectDB.instance == null || ZNetScene.instance == null)
+			{
+				log.Warn("Cannot log progression data because ObjectDB or ZNetScene is unavailable.");
+				return;
+			}
+
+			log.Info("=== EQUIPMENT PROGRESSION START ===", header: true);
+
+			LogCraftingStationProgression();
+			LogEquipmentQualityProgression();
+
+			log.Info("=== EQUIPMENT PROGRESSION END ===", footer: true);
+		}
+
+		private static void LogCraftingStationProgression()
+		{
+			log.Info("=== CRAFTING STATIONS AND EXTENSIONS ===", header: true);
+
+			var prefabs = ZNetScene.instance.m_prefabs
+				.Concat(ZNetScene.instance.m_nonNetViewPrefabs)
+				.Where(x => x != null)
+				.Distinct()
+				.OrderBy(x => x.name);
+
+			foreach (GameObject prefab in prefabs)
+			{
+				CraftingStation station = prefab.GetComponent<CraftingStation>();
+
+				if (station != null)
+				{
+					log.Info($"Station: {prefab.name} | Name: {station.m_name} | Upgrader: {station.m_upgrader}");
+				}
+
+				StationExtension extension = prefab.GetComponent<StationExtension>();
+
+				if (extension == null || extension.m_craftingStation == null)
+					continue;
+
+				Piece piece = prefab.GetComponent<Piece>();
+
+				log.Info($"Extension: {prefab.name}");
+				log.Info($"   Name: {piece?.m_name ?? "Unknown"}");
+				log.Info($"   Target station: {extension.m_craftingStation.name}");
+				log.Info($"   Target station token: {extension.m_craftingStation.m_name}");
+				log.Info($"   Stackable: {extension.m_stack}");
+
+				if (piece == null)
+					continue;
+
+				log.Info($"   Piece enabled: {piece.m_enabled}");
+				log.Info($"   Build station: {piece.m_craftingStation?.name ?? "None"}");
+
+				if (piece.m_resources == null)
+					continue;
+
+				foreach (Piece.Requirement requirement in piece.m_resources)
+				{
+					if (requirement == null || requirement.m_resItem == null)
+						continue;
+
+					log.Info($"   Material: {requirement.m_resItem.gameObject.name} x{requirement.m_amount}");
+				}
+			}
+
+			log.Info("=== CRAFTING STATIONS AND EXTENSIONS END ===", footer: true);
+		}
+
+		private static void LogEquipmentQualityProgression()
+		{
+			log.Info("=== EQUIPMENT QUALITY PROGRESSION ===", header: true);
+
+			int equipmentCount = 0;
+			int recipeCount = 0;
+
+			foreach (GameObject prefab in ObjectDB.instance.m_items.Where(x => x != null).OrderBy(x => x.name))
+			{
+				ItemDrop itemDrop = prefab.GetComponent<ItemDrop>();
+
+				if (itemDrop == null || itemDrop.m_itemData == null || itemDrop.m_itemData.m_shared == null)
+					continue;
+
+				var shared = itemDrop.m_itemData.m_shared;
+
+				if (!IsProgressionEquipment(shared.m_itemType))
+					continue;
+
+				equipmentCount++;
+
+				log.Info($"Equipment: {prefab.name} | Name: {shared.m_name}");
+				log.Info($"   Item type: {shared.m_itemType} | Skill: {shared.m_skillType}");
+				log.Info($"   Declared maximum quality: {shared.m_maxQuality}");
+
+				var recipes = ObjectDB.instance.m_recipes
+					.Where(x => x != null && x.m_item != null && x.m_item.gameObject.name == prefab.name)
+					.OrderBy(x => x.name)
+					.ToList();
+
+				if (recipes.Count == 0)
+				{
+					log.Info("   No associated recipe.");
+					continue;
+				}
+
+				foreach (Recipe recipe in recipes)
+				{
+					recipeCount++;
+
+					log.Info($"   Recipe: {recipe.name}");
+					log.Info($"      Enabled: {recipe.m_enabled}");
+					log.Info($"      Upgrade only: {recipe.m_noCraftOnlyUpgrade}");
+					log.Info($"      Crafting station: {recipe.m_craftingStation?.name ?? "None"}");
+					log.Info($"      Repair station: {recipe.m_repairStation?.name ?? "None"}");
+					log.Info($"      Minimum station level: {recipe.m_minStationLevel}");
+					log.Info($"      Result amount: {recipe.m_amount}");
+					log.Info($"      Requires only one ingredient: {recipe.m_requireOnlyOneIngredient}");
+
+					for (int quality = 1; quality <= shared.m_maxQuality; quality++)
+					{
+						CraftingStation requiredStation = recipe.GetRequiredStation(quality);
+
+						int effectiveLevel = recipe.GetRequiredStationLevel(quality);
+						int vanillaFormulaLevel = Mathf.Max(1, recipe.m_minStationLevel) + (quality - 1);
+
+						log.Info($"      Q{quality}: Station = {requiredStation?.name ?? "None"} | Effective level = {effectiveLevel} | Vanilla formula level = {vanillaFormulaLevel}");
+					}
+
+					bool hasIdolRequirement = false;
+
+					if (recipe.m_resources != null)
+					{
+						foreach (Piece.Requirement requirement in recipe.m_resources)
+						{
+							if (requirement == null || requirement.m_resItem == null || !requirement.m_upgraderResource)
+								continue;
+
+							hasIdolRequirement = true;
+
+							var idol = requirement.m_resItem.m_itemData.m_shared;
+
+							log.Info($"      Idol: {requirement.m_resItem.gameObject.name} | Amount: {requirement.m_amount} | Amount per level: {requirement.m_amountPerLevel} | Upgrade steps: {idol.m_successUpgradeSteps}");
+						}
+					}
+
+					if (!hasIdolRequirement)
+						log.Info("      No idol requirement.");
+				}
+			}
+
+			log.Info($"Equipment prefabs inspected: {equipmentCount}");
+			log.Info($"Equipment recipes inspected: {recipeCount}");
+
+			log.Info("=== EQUIPMENT QUALITY PROGRESSION END ===", footer: true);
+		}
+
+		private static bool IsProgressionEquipment(ItemDrop.ItemData.ItemType itemType)
+		{
+			switch (itemType)
+			{
+				case ItemDrop.ItemData.ItemType.OneHandedWeapon:
+				case ItemDrop.ItemData.ItemType.TwoHandedWeapon:
+				case ItemDrop.ItemData.ItemType.TwoHandedWeaponLeft:
+				case ItemDrop.ItemData.ItemType.Bow:
+				case ItemDrop.ItemData.ItemType.Shield:
+				case ItemDrop.ItemData.ItemType.Helmet:
+				case ItemDrop.ItemData.ItemType.Chest:
+				case ItemDrop.ItemData.ItemType.Legs:
+				case ItemDrop.ItemData.ItemType.Hands:
+				case ItemDrop.ItemData.ItemType.Shoulder:
+				case ItemDrop.ItemData.ItemType.Tool:
+				case ItemDrop.ItemData.ItemType.Utility:
+					return true;
+
+				default:
+					return false;
+			}
 		}
 	}
 }

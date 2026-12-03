@@ -18,8 +18,6 @@ namespace MarsarahForgeOfPotential.Patches
 		InvalidForge,
 		ForgeNotAllowed,
 		InvalidQuality,
-		BelowNaturalMaximum,
-		AlreadyEnhanced,
 		NotEnhanced,
 		UpgradeOnly,
 		InvalidEnchantment,

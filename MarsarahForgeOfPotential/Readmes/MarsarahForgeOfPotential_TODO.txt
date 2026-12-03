@@ -3,6 +3,52 @@ MARSARAH FORGE OF POTENTIAL TODO
 ================================
 
 ============================================================
+IMPLEMENTATION PRINCIPLES
+============================================================
+
+A. Native-first implementation
+-------------------------------
+* Modify native game data before modifying native behavior.
+* Extend native behavior before replacing it.
+* Implement custom systems only where vanilla cannot achieve the intended result.
+* Inspect the actual Valheim source and runtime data before deciding on an implementation.
+* Reuse native calculations, transactions, assets, effects and functionality wherever possible.
+* Do not duplicate functionality already handled correctly by vanilla.
+
+B. Data and UI consistency
+-------------------------------
+* Maintain a single authoritative source for gameplay definitions.
+* Apply custom requirements and properties to native game data wherever possible.
+* Allow the native UI to reflect modified gameplay data automatically.
+* Do not patch UI values to compensate for incorrectly implemented gameplay logic.
+* Implement custom UI only for functionality or information that vanilla cannot represent.
+
+C. Quality upgrades
+-------------------------------
+* Use native Valheim quality upgrade transactions.
+* Modify native recipe requirements and idol properties to achieve the intended costs and guaranteed success.
+* Add only the necessary custom equipment eligibility, Forge restrictions and special quality benefits.
+* Preserve native resource consumption, equipment replacement, durability restoration, crafting progress, cancellation and inventory handling.
+
+D. Enchantments
+-------------------------------
+* Implement custom enchantment functionality where no native equivalent exists.
+* Preserve the original equipment instance when applying or replacing enchantments.
+* Preserve quality, durability, inventory position, equipped state and unrelated custom data.
+* Keep enchantment data and effects instance-specific.
+* Reuse native calculations and effects wherever appropriate.
+
+E. Code and testing
+-------------------------------
+* Follow the established Marsarah mod project structure and coding conventions.
+* Keep implementation as simple as possible without compromising functionality.
+* Avoid unnecessary managers, abstractions and duplicated logic.
+* Use the project's LogManager for all logging.
+* Keep method parameters on the same line.
+* Test actual game data and production functionality rather than parallel implementations created exclusively for testing.
+* Implement, build and test in small increments before expanding functionality.
+
+============================================================
 IMPLEMENTED - NOT RELEASED 
 ============================================================
 
@@ -53,7 +99,7 @@ B. Quality Upgrades
 
 C. Enchantments
 -------------------------------
-* Populate the enchantment database with all 18 approved enchantments.
+* Populate the enchantment database with all 17 approved enchantments.
 * Implement initial enchantment and replacement transactions.
 * Implement all enchantment effects and equipment-specific restrictions.
 * Prevent enchantment stacking and identical enchantment replacement.

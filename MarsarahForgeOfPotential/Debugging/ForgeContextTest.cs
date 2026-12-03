@@ -1,7 +1,6 @@
 ﻿
 using System;
 using MarsarahForgeOfPotential.Managers;
-using MarsarahForgeOfPotential.Models;
 using MarsarahForgeOfPotential.Database;
 using MarsarahForgeOfPotential.Patches;
 

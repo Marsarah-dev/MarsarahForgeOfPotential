@@ -1,7 +1,7 @@
 ﻿
 using System.Linq;
-using MarsarahForgeOfPotential.Models;
 using MarsarahForgeOfPotential.Database;
+using MarsarahForgeOfPotential.Patches;
 
 namespace MarsarahForgeOfPotential.Managers
 {

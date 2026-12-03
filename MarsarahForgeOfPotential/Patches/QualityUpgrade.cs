@@ -5,7 +5,6 @@ using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 using MarsarahForgeOfPotential.Managers;
-using MarsarahForgeOfPotential.Models;
 using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Patches

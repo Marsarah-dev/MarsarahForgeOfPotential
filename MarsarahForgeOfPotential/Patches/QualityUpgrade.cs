@@ -9,7 +9,7 @@ using MarsarahForgeOfPotential.Database;
 
 namespace MarsarahForgeOfPotential.Patches
 {
-	internal class QualityUpgrade
+	internal static class QualityUpgrade
 	{
 		private static readonly LogManager log = new LogManager("Quality Upgrade", LogManager.LogLevel.Info);
 
@@ -227,27 +227,15 @@ namespace MarsarahForgeOfPotential.Patches
 
 		public static ForgeValidationResult ValidateUpgrade(Player player, ItemDrop.ItemData item)
 		{
-			if (player == null)
-				return new ForgeValidationResult(ForgeValidationStatus.InvalidPlayer);
+			ForgeValidationStatus status = ForgeController.ValidatePlayerEquipment(player, item, out ForgeType forge, out int availableIdols);
 
-			if (item == null)
-				return new ForgeValidationResult(ForgeValidationStatus.InvalidItem);
-
-			Inventory inventory = player.GetInventory();
-
-			if (inventory == null || !inventory.ContainsItem(item))
-				return new ForgeValidationResult(ForgeValidationStatus.ItemNotInInventory);
-
-			ForgeType forge = ForgeController.GetCurrentForge(player);
-
-			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
-				return new ForgeValidationResult(ForgeValidationStatus.UnsupportedEquipment);
-
-			int availableIdols = ForgeController.CountAvailableIdols(player, definition);
+			if (status != ForgeValidationStatus.Allowed)
+				return new ForgeValidationResult(status);
 
 			return ValidateUpgrade(item, forge, availableIdols);
 		}
 
+		// Upgrade preparation
 		private static void ClearPendingUpgrade()
 		{
 			pendingItem = null;
@@ -309,6 +297,7 @@ namespace MarsarahForgeOfPotential.Patches
 			return true;
 		}
 
+		// Upgrade transaction
 		private static bool TryUpgrade(Player player, ItemDrop.ItemData item, CraftingStation station)
 		{
 			ForgeValidationResult validation = ValidateUpgrade(player, item);
@@ -418,6 +407,7 @@ namespace MarsarahForgeOfPotential.Patches
 			return true;
 		}
 
+		// Post-upgrade refresh
 		private static void RefreshAfterUpgrade(InventoryGui gui, Player player, ItemDrop.ItemData item, CraftingStation station)
 		{
 			// The transaction is committed. Refresh failures must not repeat it.

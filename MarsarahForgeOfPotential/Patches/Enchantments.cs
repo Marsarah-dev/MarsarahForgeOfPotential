@@ -10,7 +10,7 @@ namespace MarsarahForgeOfPotential.Patches
 	{
 		private static readonly LogManager log = new LogManager("Enchantments", LogManager.LogLevel.Info);
 
-		internal const string EnchantmentKey = MarsarahForgeOfPotential.ModGUID + ".enchantment";
+		private const string EnchantmentKey = MarsarahForgeOfPotential.ModGUID + ".enchantment";
 
 
 		// Enchantment eligibility
@@ -58,23 +58,10 @@ namespace MarsarahForgeOfPotential.Patches
 
 		public static ForgeValidationResult ValidateEnchantment(Player player, ItemDrop.ItemData item, string enchantmentId)
 		{
-			if (player == null)
-				return new ForgeValidationResult(ForgeValidationStatus.InvalidPlayer);
+			ForgeValidationStatus status = ForgeController.ValidatePlayerEquipment(player, item, out ForgeType forge, out int availableIdols);
 
-			if (item == null)
-				return new ForgeValidationResult(ForgeValidationStatus.InvalidItem);
-
-			Inventory inventory = player.GetInventory();
-
-			if (inventory == null || !inventory.ContainsItem(item))
-				return new ForgeValidationResult(ForgeValidationStatus.ItemNotInInventory);
-
-			ForgeType forge = ForgeController.GetCurrentForge(player);
-
-			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
-				return new ForgeValidationResult(ForgeValidationStatus.UnsupportedEquipment);
-
-			int availableIdols = ForgeController.CountAvailableIdols(player, definition);
+			if (status != ForgeValidationStatus.Allowed)
+				return new ForgeValidationResult(status);
 
 			return ValidateEnchantment(item, forge, enchantmentId, availableIdols);
 		}

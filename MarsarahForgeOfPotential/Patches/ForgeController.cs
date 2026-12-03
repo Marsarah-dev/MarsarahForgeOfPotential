@@ -48,6 +48,7 @@ namespace MarsarahForgeOfPotential.Patches
 	{
 		private const string OriginalForgePrefab = "UpgradeStation";
 
+		// Forge identification
 		public static ForgeType GetForgeType(CraftingStation station)
 		{
 			if (station == null || !station.m_upgrader)
@@ -74,6 +75,7 @@ namespace MarsarahForgeOfPotential.Patches
 			return GetForgeType(station);
 		}
 
+		// Equipment validation
 		public static bool IsForgeAllowed(EquipmentDefinition definition, ForgeType forge)
 		{
 			if (definition == null)
@@ -114,6 +116,7 @@ namespace MarsarahForgeOfPotential.Patches
 			return ForgeValidationStatus.Allowed;
 		}
 
+		// Idol handling
 		public static bool IsEligibleIdol(ItemDrop.ItemData item, EquipmentDefinition definition)
 		{
 			if (item == null || definition == null || item.m_dropPrefab == null || item.m_stack <= 0)
@@ -144,6 +147,33 @@ namespace MarsarahForgeOfPotential.Patches
 			}
 
 			return count;
+		}
+
+		// Player validation
+		internal static ForgeValidationStatus ValidatePlayerEquipment(Player player, ItemDrop.ItemData item, out ForgeType forge, out int availableIdols)
+		{
+			forge = ForgeType.None;
+			availableIdols = 0;
+
+			if (player == null)
+				return ForgeValidationStatus.InvalidPlayer;
+
+			if (item == null)
+				return ForgeValidationStatus.InvalidItem;
+
+			Inventory inventory = player.GetInventory();
+
+			if (inventory == null || !inventory.ContainsItem(item))
+				return ForgeValidationStatus.ItemNotInInventory;
+
+			forge = GetCurrentForge(player);
+
+			if (!EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition))
+				return ForgeValidationStatus.UnsupportedEquipment;
+
+			availableIdols = CountAvailableIdols(player, definition);
+
+			return ForgeValidationStatus.Allowed;
 		}
 	}
 }

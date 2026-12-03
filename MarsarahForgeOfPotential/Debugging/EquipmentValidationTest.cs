@@ -52,86 +52,95 @@ namespace MarsarahForgeOfPotential.Debugging
 
 			Enchantments.RemoveEnchantment(item);
 
-			Require(EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition), "Equipment registry lookup");
+			Require(EquipmentDatabase.TryGetEquipmentDefinition(item, out EquipmentDefinition definition), "Equipment database lookup");
+
+
+			// Native recipe configuration
+			Recipe recipe = ObjectDB.instance.m_recipes.Find(r => r != null && r.m_item != null && r.m_item.gameObject.name == TestEquipment);
+
+			Require(recipe != null, "Native equipment recipe found");
+			Require(recipe.m_resources != null, "Native recipe requirements found");
+
+			Piece.Requirement[] idolRequirements = Array.FindAll(recipe.m_resources, r => r != null && r.m_upgraderResource);
+
+			Require(idolRequirements.Length == 1, "Exactly one idol requirement");
+
+			Piece.Requirement idolRequirement = idolRequirements[0];
+
+			Require(idolRequirement.m_resItem != null, "Idol resource assigned");
+			Require(idolRequirement.m_resItem.gameObject.name == definition.IdolPrefabName, "Correct native idol type");
+			Require(idolRequirement.GetAmount(definition.EnhancedMaxQuality) == definition.UpgradeCost, "Correct native idol cost");
+			Require(idolRequirement.m_resItem.m_itemData.m_shared.m_upgradeChance == 1f, "Guaranteed upgrade success");
+			Require(idolRequirement.m_resItem.m_itemData.m_shared.m_breakChance == 0f, "Equipment destruction disabled");
+			Require(item.m_shared.m_maxQuality == definition.NaturalMaxQuality, "Native maximum quality preserved");
+
 
 			// Invalid equipment and stations
-			Expect(QualityUpgrade.ValidateUpgrade(null, ForgeType.Original, 2), ForgeValidationStatus.InvalidItem, "Null item rejected");
+			Require(!QualityUpgrade.IsEligibleRecipe(recipe, null, ForgeType.Original), "Null equipment rejected");
 
 			item.m_quality = definition.NaturalMaxQuality;
 
-			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.None, 2), ForgeValidationStatus.InvalidForge, "Non-FOP station rejected");
+			Require(!QualityUpgrade.IsEligibleRecipe(recipe, item, ForgeType.None), "Non-FOP station rejected");
+
 
 			// Below natural maximum
 			for (int quality = 1; quality < definition.NaturalMaxQuality; quality++)
 			{
 				item.m_quality = quality;
 
-				Require(!QualityUpgrade.CanShowUpgrade(item, ForgeType.Original), $"Q{quality} hidden in Upgrade tab");
+				Require(!QualityUpgrade.IsEligibleRecipe(recipe, item, ForgeType.Original), $"Q{quality} upgrade rejected");
 				Require(!Enchantments.CanShowEnchantment(item, ForgeType.Original), $"Q{quality} hidden in Enchant tab");
 
-				Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 2), ForgeValidationStatus.BelowNaturalMaximum, $"Q{quality} upgrade rejected");
 				Expect(Enchantments.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 1), ForgeValidationStatus.NotEnhanced, $"Q{quality} enchantment rejected");
 			}
+
 
 			// Natural maximum
 			item.m_quality = definition.NaturalMaxQuality;
 
-			Require(QualityUpgrade.CanShowUpgrade(item, ForgeType.Original), "Q4 visible in Upgrade tab");
-			Require(!Enchantments.CanShowEnchantment(item, ForgeType.Original), "Q4 hidden in Enchant tab");
+			Require(QualityUpgrade.IsEligibleRecipe(recipe, item, ForgeType.Original), "Natural maximum quality upgrade permitted");
+			Require(QualityUpgrade.IsEligibleRecipe(recipe, item, ForgeType.Lesser), "LFOP upgrade eligibility permitted");
+			Require(!Enchantments.CanShowEnchantment(item, ForgeType.Original), "Unenhanced equipment hidden in Enchant tab");
 
-			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 0), ForgeValidationStatus.InsufficientIdols, "Upgrade with zero idols rejected");
-			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 1), ForgeValidationStatus.InsufficientIdols, "Upgrade with one idol rejected");
+			Expect(Enchantments.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 1), ForgeValidationStatus.NotEnhanced, "Unenhanced equipment enchantment rejected");
 
-			ForgeValidationResult validUpgrade = QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 2);
-
-			Expect(validUpgrade, ForgeValidationStatus.Allowed, "Q4 upgrade with two idols allowed");
-			Require(validUpgrade.IdolCost == 2, "Correct upgrade idol cost");
-
-			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 10), ForgeValidationStatus.Allowed, "Upgrade with surplus idols allowed");
-			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Lesser, 2), ForgeValidationStatus.Allowed, "LFOP Bronze Sword upgrade permitted");
-
-			Expect(Enchantments.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 1), ForgeValidationStatus.NotEnhanced, "Q4 enchantment rejected");
-
-			Require(item.m_quality == definition.NaturalMaxQuality, "Upgrade validation does not modify quality");
 
 			// Enhanced quality
 			item.m_quality = definition.EnhancedMaxQuality;
 
-			Require(!QualityUpgrade.CanShowUpgrade(item, ForgeType.Original), "Q5 hidden in Upgrade tab");
-			Require(Enchantments.CanShowEnchantment(item, ForgeType.Original), "Q5 visible in Enchant tab");
-
-			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 10), ForgeValidationStatus.AlreadyEnhanced, "Repeated quality upgrade rejected");
+			Require(!QualityUpgrade.IsEligibleRecipe(recipe, item, ForgeType.Original), "Repeated quality upgrade rejected");
+			Require(Enchantments.CanShowEnchantment(item, ForgeType.Original), "Enhanced equipment visible in Enchant tab");
 
 			Expect(Enchantments.ValidateEnchantment(item, ForgeType.Original, "invalid_test_enchantment", 1), ForgeValidationStatus.InvalidEnchantment, "Unknown enchantment rejected");
 
 			Expect(Enchantments.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 0), ForgeValidationStatus.InsufficientIdols, "Enchantment without idols rejected");
 
-			ForgeValidationResult validEnchantment = Enchantments.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 1);
+			ForgeValidationResult validEnchantment = Enchantments.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, definition.EnchantmentCost.Value);
 
-			Expect(validEnchantment, ForgeValidationStatus.Allowed, "Q5 enchantment with one idol allowed");
-			Require(validEnchantment.IdolCost == 1, "Correct enchantment idol cost");
+			Expect(validEnchantment, ForgeValidationStatus.Allowed, "Enchantment with sufficient idols allowed");
+			Require(validEnchantment.IdolCost == definition.EnchantmentCost.Value, "Correct enchantment idol cost");
 			Require(!Enchantments.HasEnchantment(item), "Enchantment validation does not modify item data");
 
-			Expect(Enchantments.ValidateEnchantment(item, ForgeType.Lesser, EnchantmentDatabase.FireSpecialization, 1), ForgeValidationStatus.Allowed, "LFOP Bronze Sword enchantment permitted");
+			Expect(Enchantments.ValidateEnchantment(item, ForgeType.Lesser, EnchantmentDatabase.FireSpecialization, definition.EnchantmentCost.Value), ForgeValidationStatus.Allowed, "LFOP enchantment permitted");
 
 			Require(Enchantments.SetEnchantment(item, EnchantmentDatabase.FireSpecialization), "Test enchantment assigned");
-
 			Require(Enchantments.CanShowEnchantment(item, ForgeType.Original), "Already enchanted equipment remains visible");
 
 			Expect(Enchantments.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 10), ForgeValidationStatus.AlreadyEnchanted, "Identical enchantment rejected");
 
+
 			// Invalid quality values
 			item.m_quality = definition.EnhancedMaxQuality + 1;
 
-			Require(!QualityUpgrade.CanShowUpgrade(item, ForgeType.Original), "Q6 hidden in Upgrade tab");
-			Require(!Enchantments.CanShowEnchantment(item, ForgeType.Original), "Q6 hidden in Enchant tab");
+			Require(!QualityUpgrade.IsEligibleRecipe(recipe, item, ForgeType.Original), "Excessive quality upgrade rejected");
+			Require(!Enchantments.CanShowEnchantment(item, ForgeType.Original), "Invalid quality hidden in Enchant tab");
 
-			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 10), ForgeValidationStatus.InvalidQuality, "Q6 upgrade rejected");
-			Expect(Enchantments.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 10), ForgeValidationStatus.InvalidQuality, "Q6 enchantment rejected");
+			Expect(Enchantments.ValidateEnchantment(item, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 10), ForgeValidationStatus.InvalidQuality, "Invalid quality enchantment rejected");
 
 			item.m_quality = 0;
 
-			Expect(QualityUpgrade.ValidateUpgrade(item, ForgeType.Original, 2), ForgeValidationStatus.InvalidQuality, "Q0 upgrade rejected");
+			Require(!QualityUpgrade.IsEligibleRecipe(recipe, item, ForgeType.Original), "Zero quality upgrade rejected");
+
 
 			// Unsupported equipment
 			var unsupportedPrefab = ObjectDB.instance.GetItemPrefab("Wood");
@@ -142,9 +151,9 @@ namespace MarsarahForgeOfPotential.Debugging
 			ItemDrop.ItemData unsupported = unsupportedPrefab.GetComponent<ItemDrop>().m_itemData.Clone();
 			unsupported.m_dropPrefab = unsupportedPrefab;
 
-			Expect(QualityUpgrade.ValidateUpgrade(unsupported, ForgeType.Original, 2), ForgeValidationStatus.UnsupportedEquipment, "Unregistered item rejected");
+			Require(!QualityUpgrade.IsEligibleRecipe(recipe, unsupported, ForgeType.Original), "Unsupported equipment upgrade rejected");
 
-			Require(!QualityUpgrade.CanShowUpgrade(unsupported, ForgeType.Original), "Unregistered item hidden");
+			Expect(Enchantments.ValidateEnchantment(unsupported, ForgeType.Original, EnchantmentDatabase.FireSpecialization, 10), ForgeValidationStatus.UnsupportedEquipment, "Unsupported equipment enchantment rejected");
 		}
 
 		private static void Expect(ForgeValidationResult result, ForgeValidationStatus expected, string description)

@@ -50,10 +50,7 @@ namespace MarsarahForgeOfPotential.Debugging
 					log.Info($"   Visible in Upgrade tab: {QualityUpgrade.CanShowUpgrade(item, forge)}");
 					log.Info($"   Visible in Enchant tab: {Enchantments.CanShowEnchantment(item, forge)}");
 
-					ForgeValidationResult upgrade = QualityUpgrade.ValidateUpgrade(player, item);
-
-					log.Info($"   Upgrade validation: {upgrade.Status}");
-					log.Info($"   Upgrade idol cost: {upgrade.IdolCost}");
+					log.Info($"   Configured upgrade idol cost: {definition.UpgradeCost}");
 
 					foreach (string enchantmentId in definition.AllowedEnchantments)
 					{

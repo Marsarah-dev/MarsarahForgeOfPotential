@@ -138,7 +138,7 @@ namespace MarsarahForgeOfPotential.Patches
 			return idolRequirement;
 		}
 
-		private static bool IsEligibleRecipe(Recipe recipe, ItemDrop.ItemData item, ForgeType forge)
+		internal static bool IsEligibleRecipe(Recipe recipe, ItemDrop.ItemData item, ForgeType forge)
 		{
 			if (recipe == null || recipe.m_item == null || !recipe.m_enabled)
 				return false;
@@ -180,35 +180,6 @@ namespace MarsarahForgeOfPotential.Patches
 				return false;
 
 			return item.m_quality == definition.NaturalMaxQuality;
-		}
-
-		public static ForgeValidationResult ValidateUpgrade(ItemDrop.ItemData item, ForgeType forge, int availableIdols)
-		{
-			ForgeValidationStatus status = ForgeController.ValidateEquipment(item, forge, out EquipmentDefinition definition);
-
-			if (status != ForgeValidationStatus.Allowed)
-				return new ForgeValidationResult(status);
-
-			if (item.m_quality < definition.NaturalMaxQuality)
-				return new ForgeValidationResult(ForgeValidationStatus.BelowNaturalMaximum, definition.UpgradeCost);
-
-			if (item.m_quality == definition.EnhancedMaxQuality)
-				return new ForgeValidationResult(ForgeValidationStatus.AlreadyEnhanced);
-
-			if (availableIdols < definition.UpgradeCost)
-				return new ForgeValidationResult(ForgeValidationStatus.InsufficientIdols, definition.UpgradeCost);
-
-			return new ForgeValidationResult(ForgeValidationStatus.Allowed, definition.UpgradeCost);
-		}
-
-		public static ForgeValidationResult ValidateUpgrade(Player player, ItemDrop.ItemData item)
-		{
-			ForgeValidationStatus status = ForgeController.ValidatePlayerEquipment(player, item, out ForgeType forge, out int availableIdols);
-
-			if (status != ForgeValidationStatus.Allowed)
-				return new ForgeValidationResult(status);
-
-			return ValidateUpgrade(item, forge, availableIdols);
 		}
 	}
 }

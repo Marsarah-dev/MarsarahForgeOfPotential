@@ -17,8 +17,8 @@ C. New Features
 * Quality Upgrades
   - Guaranteed additional quality upgrade beyond the natural maximum.
   - Requires two appropriate Idols of Potential.
-  - Preserves the original equipment instance and inventory position.
-  - Restores full durability, consistent with normal equipment upgrades.
+  - Uses modified native recipe and idol properties.
+  - Uses native crafting requirements, resource consumption and upgrade transactions.
   - Equipment below its natural maximum quality is excluded from the Upgrade tab.
   - Initial implementation tested with the Bronze Sword.
 
@@ -42,7 +42,6 @@ TO IMPLEMENT / TEST
 
 A. Fixes
 -------------------------------
-* Replace the native single-idol requirement display with the actual upgrade cost.
 * Remove native upgrade failure chances and destruction warnings.
 
 B. Quality Upgrades
